@@ -235,7 +235,7 @@
                 <h2 class="font-game text-2xl sm:text-3xl text-amber-600">📖 장애물 도감</h2>
                 <button id="closeGuideBtn" class="btn-bounce bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold w-9 h-9 rounded-full flex items-center justify-center">✕</button>
             </div>
-            <p class="text-xs font-bold text-slate-500 mb-3">스테이지가 올라갈수록 더 다양한 장애물이 추가됩니다!</p>
+            <p class="text-xs font-bold text-slate-500 mb-3">스테이지마다 새 장애물이 하나씩 추가됩니다. 빨간 테두리는 닿으면 실패, 파란 테두리는 튕기거나 밀려납니다.</p>
             <div id="guideList" class="space-y-2.5 overflow-y-auto pr-1 pb-2">
                 <!-- JS로 동적 생성 -->
             </div>
@@ -496,60 +496,139 @@
         /* =========================================================
            2. 데이터 및 스킨 / 장애물 도감 정의 (localStorage 연동)
         ========================================================= */
-        const OBSTACLE_GUIDE = [
-            { level: 1, icon: '🔺', name: '가시 함정', desc: '발판 위의 빨간 가시에 칼끝이 닿으면 즉시 실패합니다.' },
-            { level: 2, icon: '⚙️', name: '회전 톱날', desc: '가로 또는 세로로 움직이는 톱날입니다. 타이밍을 맞춰 넘어가세요.' },
-            { level: 3, icon: '🟡', name: '바운스 패드', desc: '닿으면 칼을 위쪽이나 뒤쪽으로 강하게 튕겨내어 경로를 방해합니다.' },
-            { level: 4, icon: '💨', name: '돌풍 구역', desc: '강한 바람이 칼을 뒤로 밀거나 위로 띄워 착지를 어렵게 합니다.' },
-            { level: 5, icon: '🟫', name: '움직이는 발판', desc: '위아래나 좌우로 움직이는 발판입니다. 움직임을 예측해 꽂으세요.' },
-            { level: 6, icon: '⬛', name: '낙하 철추', desc: '경고 그림자와 함께 주기적으로 떨어지는 무거운 철추입니다.' },
-            { level: 7, icon: '⚡', name: '레이저 게이트', desc: '주기적으로 켜지고 꺼지는 수직 레이저입니다.' },
-            { level: 8, icon: '🔥', name: '화염구', desc: '포물선으로 튀어 오르는 뜨거운 불덩이입니다.' },
-            { level: 9, icon: '❄️', name: '냉동 구역', desc: '통과하면 칼의 회전 속도와 이동이 느려집니다.' },
-            { level: 10, icon: '🧲', name: '자석 코어', desc: '칼을 중심으로 강하게 끌어당겨 궤적을 망가뜨립니다.' },
-            { level: 11, icon: '💣', name: '폭탄 드론', desc: '접근하면 폭발하며 주변으로 튕겨내는 드론입니다.' },
-            { level: 12, icon: '🌀', name: '블랙홀 소용돌이', desc: '중심으로 빨아들이며 방향을 틀어버립니다.' },
-            { level: 13, icon: '☠️', name: '독성 안개', desc: '오래 머무르면 칼이 무뎌지며 게임 오버 됩니다.' },
-            { level: 14, icon: '🔨', name: '스윙 해머', desc: '진자 운동으로 좌우를 크게 휘두르는 망치입니다.' },
-            { level: 15, icon: '🧱', name: '무너지는 발판', desc: '칼이 꽂힌 직후 아래로 떨어지는 불안정한 발판입니다.' },
-            { level: 16, icon: '🔮', name: '텔레포트 포탈', desc: '닿으면 예상치 못한 위치로 칼을 순간이동시킵니다.' },
-            { level: 17, icon: '🏹', name: '화살 트랩', desc: '벽에서 빠른 속도로 날아오는 화살 함정입니다.' },
-            { level: 18, icon: '☁️', name: '먹구름 번개', desc: '일정 주기로 아래에 번개를 내리칩니다.' },
-            { level: 19, icon: '🔄', name: '중력 반전 존', desc: '진입하면 중력이 위쪽으로 뒤집힙니다.' },
-            { level: 20, icon: '🎯', name: '추적 미사일', desc: '칼의 위치를 따라 천천히 쫓아오는 위험한 미사일입니다.' }
+        /* =========================================================
+           2-1. 장애물 120종 정의
+           [아이콘, 이름, 움직임 종류, 설정, 도감 설명]
+           순서가 곧 해금 레벨입니다. 1탄에 첫 번째, 2탄에 두 번째가 추가됩니다.
+        ========================================================= */
+        const OBSTACLE_DEFS = [
+            ['🔺', '가시 함정', 'spike', {}, '발판 위의 가시입니다. 칼이 닿으면 실패합니다.'],
+            ['⚙️', '회전 톱날', 'mover', { path: 'x', saw: 1 }, '좌우로 움직이는 톱날입니다. 타이밍을 맞춰 넘어가세요.'],
+            ['🟡', '바운스 패드', 'pad', {}, '밟으면 칼이 뒤쪽 위로 강하게 튕겨 나갑니다.'],
+            ['💨', '돌풍 구역', 'wind', { fx: -260, fy: -120 }, '강한 바람이 칼을 뒤로 밀어냅니다.'],
+            ['🟫', '움직이는 발판', 'base', { mode: 'move' }, '위아래나 좌우로 움직이는 발판입니다. 움직임을 예측해 꽂으세요.'],
+            ['⬛', '낙하 철추', 'crusher', { plain: 1 }, '주기적으로 떨어지는 무거운 철추입니다. 올라갈 때 지나가세요.'],
+            ['⚡', '레이저 게이트', 'beam', { col: '#F43F5E' }, '주기적으로 켜지고 꺼지는 세로 레이저입니다. 꺼졌을 때 지나가세요.'],
+            ['🔥', '화염구', 'riser', {}, '아래에서 포물선으로 튀어 오르는 불덩이입니다.'],
+            ['❄️', '냉동 구역', 'time', { mul: 0.55, col: '125,211,252' }, '통과하는 동안 칼의 회전과 이동이 느려집니다.'],
+            ['🧲', '자석 코어', 'pull', { f: 620 }, '칼을 중심으로 끌어당겨 궤적을 흐트러뜨립니다.'],
+            ['💣', '폭탄 드론', 'mine', {}, '가까이 가면 잠시 뒤 폭발해 칼을 멀리 튕겨 냅니다.'],
+            ['🌀', '블랙홀 소용돌이', 'pull', { f: 560, swirl: 520, r: 165 }, '빨아들이면서 빙글 돌려 방향을 틀어 버립니다.'],
+            ['☠️', '독성 안개', 'poison', { col: '132,204,22' }, '오래 머무르면 독이 가득 차서 실패합니다. 빨리 빠져나가세요.'],
+            ['🔨', '스윙 해머', 'pendulum', {}, '천장에 매달려 좌우로 크게 흔들리는 망치입니다.'],
+            ['🧱', '무너지는 발판', 'base', { mode: 'collapse', wait: 0.9 }, '칼이 꽂히면 잠시 뒤 무너져 내리는 발판입니다.'],
+            ['🔮', '텔레포트 포탈', 'portal', {}, '닿으면 앞이나 뒤의 다른 위치로 순간이동합니다.'],
+            ['🏹', '화살 트랩', 'shooter', { v: 300, r: 13, flip: 1 }, '앞쪽에서 빠르게 날아오는 화살입니다.'],
+            ['☁️', '먹구름 번개', 'cloud', {}, '번쩍이고 나면 구름 아래로 번개가 떨어집니다.'],
+            ['🔄', '중력 반전 존', 'gravity', {}, '안에서는 위로 떨어지고, 탭하면 아래로 내려갑니다.'],
+            ['🎯', '추적 미사일', 'homing', { v: 120 }, '칼을 천천히 쫓아오다가 시간이 지나면 사라집니다.'],
+            // 21 ~ 40
+            ['🌋', '용암 분출구', 'geyser', { col: '#F97316', col2: '#FDE047' }, '발판 사이에서 용암 기둥이 주기적으로 솟구칩니다.'],
+            ['🧊', '고드름 낙하', 'faller', {}, '천장에서 흔들리다가 뚝 떨어지는 고드름입니다.'],
+            ['🕸️', '거미줄 트랩', 'web', {}, '걸리면 칼이 멈칫합니다. 다시 탭해서 빠져나오세요.'],
+            ['⚡', '전기 울타리', 'beam', { hor: 1, col: '#FACC15' }, '위쪽 전선과 아래쪽 전선에 번갈아 전기가 흐릅니다.'],
+            ['🌪️', '미니 토네이도', 'pull', { f: 260, swirl: 760, r: 140, move: 50 }, '좌우로 움직이면서 칼을 휘감아 돌립니다.'],
+            ['🪨', '굴러오는 바위', 'roller', { r: 24 }, '발판 위를 이리저리 굴러다니는 바위입니다.'],
+            ['🔫', '플라즈마 터렛', 'shooter', { v: 230, r: 12, orb: '#22D3EE', wave: 26 }, '물결치며 날아오는 플라즈마 탄을 쏩니다.'],
+            ['🦠', '산성 슬라임', 'roller', { r: 20, hop: 46 }, '발판 위를 통통 튀어 다니는 슬라임입니다.'],
+            ['🪃', '부메랑 칼날', 'mover', { path: 'boom', r: 20 }, '크게 원을 그리며 날아갔다가 돌아옵니다.'],
+            ['🧨', '시한 폭탄', 'burst', {}, '원이 다 차면 폭발합니다. 터진 직후에 지나가세요.'],
+            ['🌫️', '암흑 시야 가림', 'dark', {}, '짙은 어둠이 앞을 가려 칼 주변만 보입니다.'],
+            ['🕳️', '싱크홀 함정', 'base', { mode: 'collapse', wait: 0.45 }, '꽂히자마자 꺼져 버리는 발판입니다. 바로 뛰어오르세요.'],
+            ['🧱', '유리 발판', 'base', { mode: 'vanish' }, '깜빡이다가 사라지고 다시 나타나는 발판입니다.'],
+            ['⚔️', '교차 대검', 'spinner', { cross: 1 }, '십자로 엇갈려 도는 커다란 검입니다.'],
+            ['🧿', '저주받은 눈', 'homing', { v: 90, life: 7 }, '눈을 뜨면 느리지만 오래 따라옵니다.'],
+            ['🐝', '말벌 떼', 'mover', { path: 'swarm', n: 4, r: 12 }, '여러 마리가 떼 지어 어지럽게 날아다닙니다.'],
+            ['🦖', '공룡 턱 트랩', 'gate', { teeth: 1 }, '위아래 턱이 벌어졌다가 콱 다물립니다.'],
+            ['🦈', '점핑 상어', 'riser', { r: 28, per: 2.8 }, '발판 사이에서 높이 뛰어오르는 상어입니다.'],
+            ['🌊', '거대 파도', 'wave', {}, '낮게 깔려 밀려오는 파도입니다. 위로 넘어가세요.'],
+            ['☄️', '운석 충돌', 'faller', { slant: 90, r: 24 }, '비스듬히 떨어지는 커다란 운석입니다.'],
+            // 41 ~ 60
+            ['🛸', 'UFO 광선', 'cloud', { move: 70, col: '#4ADE80', on: 0.6 }, '떠다니면서 아래로 굵은 광선을 쏩니다.'],
+            ['🔋', '과부하 코일', 'burst', { r: 80, per: 2.1, col: '#22D3EE' }, '충전이 끝날 때마다 주변에 전기를 터뜨립니다.'],
+            ['🧪', '독약 플라스크', 'faller', { n: 2, r: 17 }, '독약 병 두 개가 번갈아 떨어집니다.'],
+            ['🎈', '폭발 풍선', 'mine', { r: 74, bob: 26 }, '둥실거리다가 가까이 가면 펑 터져 칼을 밀어냅니다.'],
+            ['📌', '압정 지대', 'spike', { n: 5, h: 26, col: '#F59E0B' }, '낮고 촘촘한 압정이 깔린 구간입니다.'],
+            ['🪝', '갈고리 진자', 'pendulum', { r: 20, spd: 1.35 }, '망치보다 작지만 더 빠르게 흔들립니다.'],
+            ['🪓', '회전 도끼', 'spinner', { r: 62 }, '막대 양 끝의 도끼가 빙글빙글 돕니다.'],
+            ['🛡️', '반사 방패벽', 'bumper', { tall: 1 }, '부딪히면 그대로 되튕겨 나가는 방패입니다.'],
+            ['🪞', '환영 거울', 'mirage', {}, '셋 중 하나만 진짜입니다. 흐린 것은 통과할 수 있습니다.'],
+            ['⌛', '시간 가속 존', 'time', { mul: 1.45, col: '251,146,60' }, '안에서는 칼이 훨씬 빠르게 움직입니다.'],
+            ['⏳', '시간 감속 존', 'time', { mul: 0.4, col: '167,139,250' }, '안에서는 칼이 아주 느려집니다.'],
+            ['🧲', '반발 자석', 'pull', { f: -760 }, '다가오는 칼을 바깥쪽으로 밀어냅니다.'],
+            ['🔦', '탐조등 레이저', 'sweep', { col: '#FDE047' }, '천장에서 바닥을 훑고 지나가는 광선입니다.'],
+            ['🔥', '화염 방사기', 'geyser', { side: 1, col: '#EF4444', col2: '#FDBA74' }, '공중에서 옆으로 길게 불을 내뿜습니다.'],
+            ['❄️', '눈보라 벽', 'wind', { fx: -420, fy: 40, snow: 1 }, '거센 눈보라가 칼을 뒤로 세게 밀어냅니다.'],
+            ['🌧️', '산성비 구름', 'cloud', { rain: 1, on: 0.9, per: 3.2, col: '#A3E635' }, '구름 아래로 한동안 산성비가 쏟아집니다.'],
+            ['🌵', '거대 선인장', 'spike', { n: 1, h: 84, w: 34, emoji: 1 }, '키가 큰 선인장입니다. 높이 뛰어 넘으세요.'],
+            ['🐍', '모래 뱀', 'roller', { r: 15, train: 4 }, '몸이 긴 뱀이 발판 위를 기어 다닙니다.'],
+            ['🦂', '전갈 꼬리', 'pendulum', { floor: 1, r: 18 }, '발판에서 솟은 꼬리가 좌우로 휘두릅니다.'],
+            ['🦀', '집게발 게', 'roller', { r: 20, spd: 1.7 }, '발판 위를 옆걸음으로 빠르게 오갑니다.'],
+            // 61 ~ 80
+            ['🐙', '문어 촉수', 'riser', { n: 2, r: 20 }, '두 개의 촉수가 번갈아 솟아오릅니다.'],
+            ['🪼', '전기 해파리', 'mover', { path: 'y', r: 22, zap: 1 }, '위아래로 떠다니며 주기적으로 전기를 퍼뜨립니다.'],
+            ['🦇', '초음파 박쥐', 'mover', { path: 'eight', r: 18, spd: 1.2 }, '8자를 그리며 날아다니는 박쥐입니다.'],
+            ['🕷️', '매달린 거미', 'crusher', { r: 22, per: 2.6 }, '거미줄을 타고 쑥 내려왔다가 올라갑니다.'],
+            ['🦟', '모기 떼', 'mover', { path: 'swarm', n: 6, r: 9, spd: 1.3 }, '작지만 수가 많은 모기 떼입니다.'],
+            ['🐸', '혀 뻗는 개구리', 'tongue', {}, '발판 위에서 앞으로 혀를 길게 내뻗습니다.'],
+            ['🦔', '구르는 고슴도치', 'roller', { r: 18, spd: 1.35, hop: 22 }, '작게 튀면서 구르는 고슴도치입니다.'],
+            ['🐘', '충격파 발구르기', 'shock', {}, '쿵 찍으면 발판을 따라 낮은 충격파가 퍼집니다.'],
+            ['🐉', '드래곤 브레스', 'geyser', { side: 1, long: 1, per: 3.2, col: '#DC2626', col2: '#FACC15' }, '용이 아주 길게 불을 뿜습니다. 멈출 때 지나가세요.'],
+            ['👻', '추격 유령', 'homing', { v: 105, blink: 1 }, '흐려졌을 때는 닿아도 괜찮은 유령이 쫓아옵니다.'],
+            ['💀', '해골 투척', 'shooter', { v: 190, r: 17, arc: 60 }, '포물선을 그리며 날아오는 해골입니다.'],
+            ['🎃', '호박 폭탄', 'burst', { r: 100, per: 3 }, '크게 터지는 대신 충전 시간이 깁니다.'],
+            ['🤡', '깜짝 스프링 상자', 'pad', { up: 1 }, '갑자기 튀어나와 칼을 천장 쪽으로 높이 띄웁니다.'],
+            ['🎲', '랜덤 블록', 'bumper', { rand: 1 }, '부딪히면 어느 쪽으로 튈지 모릅니다.'],
+            ['🎯', '다트 발사기', 'shooter', { v: 330, r: 10, lanes: 2 }, '높이가 다른 두 줄로 다트가 날아옵니다.'],
+            ['🎳', '볼링공 쇄도', 'wave', { ball: 1 }, '볼링공이 발판 쪽에서 줄지어 굴러옵니다.'],
+            ['🥊', '권투 글러브 펀치', 'bumper', { punch: 1 }, '주먹이 튀어나와 칼을 뒤로 날려 버립니다.'],
+            ['🏓', '핀볼 범퍼', 'bumper', { n: 3, r: 20 }, '작은 범퍼 세 개가 칼을 통통 튕겨 냅니다.'],
+            ['🧩', '슬라이딩 퍼즐벽', 'gate', { slide: 1 }, '지나갈 구멍이 위아래로 움직이는 벽입니다.'],
+            ['🧱', '벽돌 프레스', 'gate', {}, '위아래 벽돌이 맞물렸다가 벌어집니다.'],
+            // 81 ~ 100
+            ['🚪', '닫히는 철문', 'gate', { top: 1 }, '위에서 내려와 닫히는 철문입니다. 열릴 때 지나가세요.'],
+            ['🪟', '깨지는 유리벽', 'glass', {}, '한 번 부딪혀 깨뜨려야 지나갈 수 있습니다.'],
+            ['🪜', '무너지는 사다리', 'base', { mode: 'collapse', wait: 0.65, narrow: 1 }, '폭이 좁고 금방 무너지는 발판입니다.'],
+            ['🪝', '크레인 후크', 'crusher', { r: 24, drift: 46, per: 3 }, '좌우로 움직이면서 내려오는 갈고리입니다.'],
+            ['🚜', '불도저 벽', 'wave', { r: 40, per: 4.2, slow: 1 }, '크고 느린 불도저가 밀고 들어옵니다.'],
+            ['🚂', '질주 기차', 'wave', { train: 3, per: 3.6 }, '여러 칸짜리 기차가 빠르게 지나갑니다.'],
+            ['🚀', '수직 로켓', 'riser', { straight: 1, r: 20, per: 2.2 }, '아래에서 위로 곧장 치솟는 로켓입니다.'],
+            ['🛰️', '위성 레이저', 'sweep', { full: 1, col: '#38BDF8' }, '위성이 한 바퀴를 돌며 레이저를 쏩니다.'],
+            ['🌍', '소행성 궤도', 'orbit', { n: 3 }, '행성 주위를 소행성 세 개가 돕니다.'],
+            ['🌙', '달빛 인력', 'wind', { fx: 20, fy: -760, moon: 1 }, '달빛 아래에서는 몸이 위로 떠오릅니다. 천장을 조심하세요.'],
+            ['☀️', '태양 플레어', 'burst', { r: 92, per: 2.4, col: '#FB923C' }, '태양이 주기적으로 뜨거운 빛을 터뜨립니다.'],
+            ['🌈', '프리즘 광선', 'beam', { n: 3, col: '#A855F7' }, '세 줄기 광선이 차례로 켜집니다.'],
+            ['⭐', '유성우', 'faller', { n: 3, r: 13, slant: 50 }, '작은 별똥별이 연달아 쏟아집니다.'],
+            ['⚡', '테슬라 타워', 'burst', { r: 86, per: 1.9, col: '#818CF8' }, '짧은 간격으로 전기를 방출하는 탑입니다.'],
+            ['📡', '전파 교란기', 'jam', {}, '전파 안에서는 탭해도 절반만 뛰어오릅니다.'],
+            ['📻', '음파 충격기', 'mine', { r: 105, auto: 1 }, '음파를 주기적으로 쏘아 칼을 밀어냅니다.'],
+            ['🔔', '진동 종', 'pendulum', { soft: 1, r: 28 }, '흔들리는 종에 부딪히면 멀리 튕겨 나갑니다.'],
+            ['🎺', '강풍 나팔', 'wind', { fx: -640, fy: -40, pulse: 1 }, '불었다 멈췄다 하는 강풍입니다. 멈출 때 지나가세요.'],
+            ['🥁', '리듬 피스톤', 'crusher', { n: 2, r: 20, per: 1.9 }, '두 개가 박자에 맞춰 번갈아 내려찍습니다.'],
+            ['🎸', '전류 기타줄', 'beam', { hor: 1, n: 3, col: '#EC4899' }, '세 개의 줄에 차례로 전류가 흐릅니다.'],
+            // 101 ~ 120
+            ['✂️', '거대 가위', 'spinner', { snip: 1 }, '두 날이 벌어졌다가 오므라드는 가위입니다.'],
+            ['📎', '철사 트랩', 'web', { hard: 1 }, '걸리면 뒤로 당겨집니다. 다시 탭해서 벗어나세요.'],
+            ['✏️', '낙하 연필', 'faller', { r: 16, n: 2, fast: 1 }, '뾰족한 연필 두 자루가 빠르게 떨어집니다.'],
+            ['📏', '시소 자', 'base', { mode: 'toss', wait: 0.7 }, '꽂히면 잠시 뒤 칼을 앞으로 휙 던져 버립니다.'],
+            ['📌', '압정 휠', 'orbit', { n: 5, r: 10, R: 46, spd: 1.3 }, '압정이 촘촘히 박힌 바퀴가 돕니다.'],
+            ['🧲', '소용돌이 자석', 'pull', { f: 420, swirl: -820, r: 160 }, '반대 방향으로 휘감아 끌어당깁니다.'],
+            ['🛢️', '기름 유출', 'base', { mode: 'belt', v: -62 }, '꽂혀 있어도 뒤로 주르륵 미끄러집니다.'],
+            ['🧱', '도미노 벽', 'faller', { n: 4, r: 15, seq: 1 }, '벽돌이 왼쪽부터 차례차례 떨어집니다.'],
+            ['🎡', '회전 대관람차', 'orbit', { n: 6, r: 15, R: 78, spd: 0.6 }, '커다란 관람차가 천천히 돕니다. 틈을 노리세요.'],
+            ['🎢', '롤러코스터 트랙', 'mover', { path: 'coaster', n: 3, r: 16 }, '세 칸짜리 열차가 굽이치는 선로를 달립니다.'],
+            ['🎪', '서커스 대포', 'shooter', { v: 210, r: 22, arc: 90 }, '커다란 대포알을 높이 쏘아 올립니다.'],
+            ['🎨', '물감 슬로우', 'time', { mul: 0.6, col: '244,114,182', jam: 0.85 }, '끈적한 물감에 칼이 느려지고 덜 뛰어오릅니다.'],
+            ['🧵', '실톱 라인', 'mover', { path: 'x', n: 2, r: 15, saw: 1, spd: 1.35, split: 1 }, '위아래 두 줄에서 톱날이 엇갈려 달립니다.'],
+            ['🪡', '바늘 지대', 'spike', { n: 4, h: 50, pop: 1, col: '#94A3B8' }, '들어갔다 나왔다 하는 바늘입니다. 들어갔을 때 지나가세요.'],
+            ['🪤', '쥐덫 발판', 'base', { mode: 'toss', wait: 0.5, back: 1 }, '꽂히면 곧 튕겨 올라 뒤로 던집니다. 빨리 뛰세요.'],
+            ['🧊', '얼음 송곳', 'geyser', { ice: 1, col: '#7DD3FC', col2: '#F0F9FF', per: 2.3 }, '아래에서 얼음 송곳이 솟았다가 가라앉습니다.'],
+            ['🔥', '지옥불 기둥', 'geyser', { n: 2, col: '#7F1D1D', col2: '#F97316', per: 3 }, '두 개의 불기둥이 번갈아 솟구칩니다.'],
+            ['⚡', '번개 사슬', 'chain', { col: '#A78BFA' }, '움직이는 두 구슬 사이에 전기가 이어졌다 끊깁니다.'],
+            ['🌀', '차원 균열', 'portal', { n: 2, pull: 1 }, '두 개의 균열이 칼을 끌어당겨 다른 곳으로 보냅니다.'],
+            ['👑', '최종 보스 함정', 'boss', {}, '왕관 주위를 톱날 넷이 돌고, 주기적으로 충격파를 터뜨립니다.']
         ];
-
-        // Lv.21 ~ Lv.120 신규 장애물 100종 자동 생성 등록
-        const EXTRA_OBSTACLES = [
-            ['🌋', '용암 분출구'], ['🧊', '고드름 낙하'], ['🕸️', '거미줄 트랩'], ['⚡', '전기 울타리'], ['🌪️', '미니 토네이도'],
-            ['🪨', '굴러오는 바위'], ['🔫', '플라즈마 터렛'], ['🦠', '산성 슬라임'], ['🪃', '부메랑 칼날'], ['🧨', '시한 폭탄'],
-            ['🌫️', '암흑 시야 가림'], ['🕳️', '싱크홀 함정'], ['🧱', '유리 발판'], ['⚔️', '교차 대검'], ['🧿', '저주받은 눈'],
-            ['🐝', '말벌 떼'], ['🦖', '공룡 턱 트랩'], ['🦈', '점핑 상어'], ['🌊', '거대 파도'], ['☄️', '운석 충돌'],
-            ['🛸', 'UFO 광선'], ['🔋', '과부하 코일'], ['🧪', '독약 플라스크'], ['🎈', '폭발 풍선'], ['📌', '압정 지대'],
-            ['🪝', '갈고리 진자'], ['🪓', '회전 도끼'], ['🛡️', '반사 방패벽'], ['🪞', '환영 거울'], ['⌛', '시간 가속 존'],
-            ['⏳', '시간 감속 존'], ['🧲', '반발 자석'], ['🔦', '탐조등 레이저'], ['🔥', '화염 방사기'], ['❄️', '눈보라 벽'],
-            ['🌧️', '산성비 구름'], ['🌵', '거대 선인장'], ['🐍', '모래 뱀'], ['🦂', '전갈 꼬리'], ['🦀', '집게발 게'],
-            ['🐙', '문어 촉수'], ['🪼', '전기 해파리'], ['🦇', '초음파 박쥐'], ['🕷️', '매달린 거미'], ['🦟', '모기 떼'],
-            ['🐸', '혀 뻗는 개구리'], ['🦔', '구르는 고슴도치'], ['🐘', '충격파 발구르기'], ['🐉', '드래곤 브레스'], ['👻', '추격 유령'],
-            ['💀', '해골 투척'], ['🎃', '호박 폭탄'], ['🤡', '깜짝 스프링 상자'], ['🎲', '랜덤 블록'], ['🎯', '다트 발사기'],
-            ['🎳', '볼링공 쇄도'], ['🥊', '권투 글러브 펀치'], ['🏓', '핀볼 범퍼'], ['🧩', '슬라이딩 퍼즐벽'], ['🧱', '벽돌 프레스'],
-            ['🚪', '닫히는 철문'], ['🪟', '깨지는 유리벽'], ['🪜', '무너지는 사다리'], ['🪝', '크레인 후크'], ['🚜', '불도저 벽'],
-            ['🚂', '질주 기차'], ['🚀', '수직 로켓'], ['🛰️', '위성 레이저'], ['🌍', '소행성 궤도'], ['🌙', '달빛 인력'],
-            ['☀️', '태양 플레어'], ['🌈', '프리즘 광선'], ['⭐', '유성우'], ['⚡', '테슬라 타워'], ['📡', '전파 교란기'],
-            ['📻', '음파 충격기'], ['🔔', '진동 종'], ['🎺', '강풍 나팔'], ['🥁', '리듬 피스톤'], ['🎸', '전류 기타줄'],
-            ['✂️', '거대 가위'], ['📎', '철사 트랩'], ['✏️', '낙하 연필'], ['📏', '시소 자'], ['📌', '압정 휠'],
-            ['🧲', '소용돌이 자석'], ['🛢️', '기름 유출'], ['🧱', '도미노 벽'], ['🎡', '회전 대관람차'], ['🎢', '롤러코스터 트랙'],
-            ['🎪', '서커스 대포'], ['🎨', '물감 슬로우'], ['🧵', '실톱 라인'], ['🪡', '바늘 지대'], ['🪤', '쥐덫 발판'],
-            ['🧊', '얼음 송곳'], ['🔥', '지옥불 기둥'], ['⚡', '번개 사슬'], ['🌀', '차원 균열'], ['👑', '최종 보스 함정']
-        ];
-        EXTRA_OBSTACLES.forEach(([icon, name], idx) => {
-            OBSTACLE_GUIDE.push({
-                level: 21 + idx,
-                icon,
-                name,
-                desc: `Lv.${21 + idx}에서 해금되는 고난도 장애물입니다. 레벨이 오를수록 밀도와 속도가 더욱 강해집니다.`
-            });
-        });
+        const OBSTACLE_GUIDE = OBSTACLE_DEFS.map(([icon, name, kind, opt, desc], i) => ({ level: i + 1, icon, name, kind, opt, desc }));
 
         const SKINS = [
             {
@@ -684,11 +763,6 @@
         };
 
         let platforms = [];
-        let spikes = [];
-        let sawblades = [];   // Lv.2+ 회전 톱날
-        let bouncePads = [];  // Lv.3+ 바운스 패드
-        let windZones = [];   // Lv.4+ 돌풍 구역
-        let crushers = [];    // Lv.6+ 낙하 철추
         let items = [];       // 슬라이스 전 오브젝트
         let slicedHalves = []; // 반으로 갈라진 오브젝트 조각
         let particles = [];
@@ -762,23 +836,1390 @@
         /* =========================================================
            5. 스테이지 생성기
         ========================================================= */
+        /* =========================================================
+           4-1. 장애물 엔진
+           빨간 테두리 = 닿으면 실패, 파란 테두리 = 밀려나거나 튕김
+        ========================================================= */
+        let obstacles = [];
+        // 매 프레임 장애물이 칼에 주는 환경 효과
+        const env = { g: 1, mul: 1, fx: 0, fy: 0, jump: 1, flip: false, poison: false };
+        const TAU = Math.PI * 2;
+        const frac = v => v - Math.floor(v);
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        const phaseOf = (o, k = 0) => frac(gameTime * o.sp / o.per + o.ph + k);
+        // 같은 장애물은 같은 순서로 같은 결과가 나오는 난수
+        const seeded = o => { o.s.n = (o.s.n || 0) + 1; return frac(Math.sin((o.seed + o.s.n) * 127.1) * 43758.5453); };
+
+        function touch(x, y, r) {
+            const t = getKnifeTip();
+            return Math.hypot(t.x - x, t.y - y) < r || Math.hypot(knife.x - x, knife.y - y) < r;
+        }
+        function touchBox(x, y, w, h) {
+            const t = getKnifeTip();
+            return (t.x > x && t.x < x + w && t.y > y && t.y < y + h) ||
+                (knife.x > x && knife.x < x + w && knife.y > y && knife.y < y + h);
+        }
+        function touchLine(x1, y1, x2, y2, r) {
+            const t = getKnifeTip();
+            const near = (px, py) => {
+                const dx = x2 - x1, dy = y2 - y1;
+                const u = clamp(((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+                return Math.hypot(px - x1 - dx * u, py - y1 - dy * u) < r;
+            };
+            return near(t.x, t.y) || near(knife.x, knife.y);
+        }
+        function kill(o) {
+            if (knife.safe > 0) return;
+            triggerGameOver(`${o.d.icon} ${o.d.name}에 걸렸습니다!`);
+        }
+        function knock(o, vx, vy) {
+            if (o.s.cd > 0) return;
+            o.s.cd = 0.35;
+            o.s.anim = 1;
+            knife.vx = vx;
+            knife.vy = vy;
+            knife.vAngle = vx < 0 ? -9 : 9;
+            sound.playSpring();
+            triggerShake(5, 0.1);
+        }
+        function knockAway(o, x, y, v) {
+            const a = Math.atan2(knife.y - y, knife.x - x);
+            knock(o, Math.cos(a) * v, Math.sin(a) * v - 120);
+        }
+
+        // ---- 그리기 도우미 ----
+        function emoji(icon, x, y, size, rot = 0, alpha = 1) {
+            ctx.save();
+            ctx.translate(x, y);
+            if (rot) ctx.rotate(rot);
+            ctx.globalAlpha *= alpha;
+            ctx.font = `${Math.round(size)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#0F172A';
+            ctx.fillText(icon, 0, size * 0.06);
+            ctx.restore();
+        }
+        function token(o, x, y, r, soft = false, rot = 0, alpha = 1) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, TAU);
+            ctx.fillStyle = soft ? 'rgba(239,246,255,0.92)' : 'rgba(255,241,242,0.92)';
+            ctx.fill();
+            ctx.lineWidth = Math.max(2.5, r * 0.16);
+            ctx.strokeStyle = soft ? '#2563EB' : '#E11D48';
+            ctx.stroke();
+            ctx.restore();
+            emoji(o.d.icon, x, y, r * 1.35, rot, alpha);
+        }
+        function sawShape(x, y, r, angle) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.fillStyle = '#94A3B8';
+            ctx.beginPath();
+            for (let i = 0; i < 20; i++) {
+                const a = (i / 20) * TAU, rad = i % 2 === 0 ? r + 4 : r - 5;
+                ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.fillStyle = '#E11D48';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.38, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+        }
+        function line(x1, y1, x2, y2, col, w, dash) {
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = w;
+            ctx.lineCap = 'round';
+            if (dash) ctx.setLineDash(dash);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+        }
+        function ray(x1, y1, x2, y2, col, w) {
+            line(x1, y1, x2, y2, col, w);
+            line(x1, y1, x2, y2, 'rgba(255,255,255,0.9)', w * 0.35);
+        }
+        function ring(x, y, r, col, w = 3, dash) {
+            ctx.save();
+            ctx.strokeStyle = col;
+            ctx.lineWidth = w;
+            if (dash) ctx.setLineDash(dash);
+            ctx.beginPath();
+            ctx.arc(x, y, Math.max(0, r), 0, TAU);
+            ctx.stroke();
+            ctx.restore();
+        }
+        function disc(x, y, r, col) {
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(x, y, Math.max(0, r), 0, TAU);
+            ctx.fill();
+        }
+        function zoneBox(o, rgb, arrows) {
+            ctx.save();
+            ctx.fillStyle = `rgba(${rgb},0.28)`;
+            ctx.fillRect(o.x, o.y, o.w, o.h);
+            ctx.strokeStyle = `rgba(${rgb},0.9)`;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 8]);
+            ctx.strokeRect(o.x, o.y, o.w, o.h);
+            ctx.restore();
+            if (arrows) arrows();
+            emoji(o.d.icon, o.x + o.w / 2, o.y + 22, 28);
+        }
+        const inZone = o => knife.x > o.x && knife.x < o.x + o.w && knife.y > o.y && knife.y < o.y + o.h;
+        // 발판 사이 구간 전체를 덮는 구역
+        const zone = c => ({ x: c.gx0 + 14, y: c.top, w: Math.max(80, c.gx1 - c.gx0 - 28), h: c.H - 10 });
+
+        /* ---- 움직임 종류 ----
+           slot: gap(발판 사이) / air(발판 위 공중) / plat(발판 윗면) / base(발판 자체)
+           make: 배치, act: 칼과의 상호작용, draw: 그리기 */
+        const KINDS = {
+            spike: {
+                slot: 'plat',
+                make(o, c, p) {
+                    const n = p.n || (c.stage < 8 ? 2 : 3);
+                    o.h = (p.h || 36) * c.sc;
+                    o.w = p.w || Math.min(n * 30, c.pw * 0.42);
+                    o.n = n;
+                    o.x = c.px + c.pw * 0.58 - o.w * 0.15;
+                    o.y = c.py;
+                    o.per = 2.4;
+                },
+                up(o) {
+                    if (!o.p.pop) return 1;
+                    const f = phaseOf(o);
+                    return f < 0.5 ? 0 : f < 0.6 ? (f - 0.5) * 10 : f < 0.9 ? 1 : (1 - f) * 10;
+                },
+                act(o) {
+                    const u = KINDS.spike.up(o);
+                    if (u > 0.35 && touchBox(o.x + 5, o.y - o.h * u + 5, o.w - 10, o.h * u)) kill(o);
+                },
+                draw(o) {
+                    if (o.p.emoji) {
+                        emoji(o.d.icon, o.x + o.w / 2, o.y - o.h / 2, o.h * 1.05);
+                        ctx.fillStyle = '#E11D48';
+                        ctx.fillRect(o.x - 4, o.y - 4, o.w + 8, 5);
+                        return;
+                    }
+                    const u = Math.max(0.12, KINDS.spike.up(o)), sw = o.w / o.n;
+                    for (let i = 0; i < o.n; i++) {
+                        const sx = o.x + i * sw;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, o.y);
+                        ctx.lineTo(sx + sw / 2, o.y - o.h * u);
+                        ctx.lineTo(sx + sw, o.y);
+                        ctx.closePath();
+                        ctx.fillStyle = o.p.col || '#E11D48';
+                        ctx.fill();
+                        ctx.strokeStyle = '#9F1239';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+                }
+            },
+            pad: {
+                slot: 'plat',
+                make(o, c) { o.w = 58; o.x = c.px + c.pw * 0.6; o.y = c.py - 12; },
+                act(o) {
+                    if (knife.vy > -120 && touchBox(o.x, o.y - 8, o.w, 28)) {
+                        if (o.p.up) knock(o, 90, -640); else knock(o, -170, -620);
+                    }
+                },
+                draw(o) {
+                    const k = (o.s.anim || 0) * 6;
+                    ctx.fillStyle = '#475569';
+                    ctx.fillRect(o.x + 8, o.y + 6, o.w - 16, 8);
+                    ctx.fillStyle = '#FACC15';
+                    ctx.beginPath();
+                    ctx.roundRect(o.x, o.y - k, o.w, 10, 5);
+                    ctx.fill();
+                    ctx.strokeStyle = '#2563EB';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    if (o.p.up) emoji(o.d.icon, o.x + o.w / 2, o.y - 16 - k * 3, 28);
+                }
+            },
+            mover: {
+                slot: 'air',
+                make(o, c, p) {
+                    o.r = (p.r || 21) * (0.6 + 0.4 * c.sc);
+                    o.n = p.n || 1;
+                    o.cx = c.px + c.pw * 0.55;
+                    o.cy = c.lane(0.38);
+                    o.ax = c.pw * 0.36;
+                    o.ay = c.He * 0.2;
+                    o.per = 3.4 / (p.spd || 1);
+                },
+                pos(o, i) {
+                    const a = (phaseOf(o) + (o.p.split ? i * 0.5 : 0)) * TAU;
+                    switch (o.p.path) {
+                        case 'y': return [o.cx, o.cy + Math.sin(a) * o.ay];
+                        case 'boom': return [o.cx + Math.cos(a) * o.ax * 1.2, o.cy + Math.sin(a) * o.ay];
+                        case 'eight': return [o.cx + Math.sin(a) * o.ax, o.cy + Math.sin(a * 2) * o.ay * 0.8];
+                        case 'swarm': return [
+                            o.cx + Math.sin(a + i * 1.9) * o.ax * 0.5 + Math.sin(a * 3 + i) * 14,
+                            o.cy + Math.cos(a * 2 + i * 2.4) * o.ay * 0.6
+                        ];
+                        case 'coaster': {
+                            const b = a - i * 0.34;
+                            return [o.cx + Math.sin(b) * o.ax * 1.1, o.cy + Math.sin(b * 3) * o.ay * 0.55];
+                        }
+                        default: return [o.cx + Math.sin(a) * o.ax, o.cy + (o.p.split ? (i ? 1 : -1) * o.ay * 0.7 : 0)];
+                    }
+                },
+                zap(o) { return o.p.zap && frac(gameTime * 0.4 + o.ph) > 0.7; },
+                act(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const [x, y] = KINDS.mover.pos(o, i);
+                        if (touch(x, y, o.r + (KINDS.mover.zap(o) ? 26 : 3))) return kill(o);
+                    }
+                },
+                draw(o) {
+                    if (o.p.path === 'x') {
+                        for (let i = 0; i < o.n; i++) {
+                            const y = KINDS.mover.pos(o, i)[1];
+                            line(o.cx - o.ax, y, o.cx + o.ax, y, 'rgba(71,85,105,0.45)', 4, [6, 6]);
+                        }
+                    }
+                    if (o.p.path === 'coaster') {
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(71,85,105,0.55)';
+                        ctx.lineWidth = 4;
+                        ctx.beginPath();
+                        for (let k = 0; k <= 60; k++) {
+                            const b = (k / 60) * TAU;
+                            ctx.lineTo(o.cx + Math.sin(b) * o.ax * 1.1, o.cy + Math.sin(b * 3) * o.ay * 0.55);
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    for (let i = 0; i < o.n; i++) {
+                        const [x, y] = KINDS.mover.pos(o, i);
+                        if (KINDS.mover.zap(o)) {
+                            disc(x, y, o.r + 24, 'rgba(250,204,21,0.35)');
+                            ring(x, y, o.r + 24, '#E11D48', 3, [5, 7]);
+                        }
+                        if (o.p.saw) sawShape(x, y, o.r, gameTime * 7.5);
+                        else token(o, x, y, o.r, false, o.p.path === 'boom' ? gameTime * 9 : 0);
+                    }
+                }
+            },
+            mirage: {
+                slot: 'air',
+                make(o, c) {
+                    o.r = 21 * c.sc;
+                    o.xs = [0.2, 0.55, 0.9].map(f => c.px + c.pw * f);
+                    o.cy = c.lane(0.4);
+                    o.ay = c.He * 0.22;
+                    o.real = Math.floor(Math.random() * 3);
+                    o.per = 3.6;
+                },
+                y(o, i) { return o.cy + Math.sin((phaseOf(o) + i / 3) * TAU) * o.ay; },
+                act(o) { if (touch(o.xs[o.real], KINDS.mirage.y(o, o.real), o.r + 3)) kill(o); },
+                draw(o) {
+                    o.xs.forEach((x, i) => {
+                        if (i === o.real) token(o, x, KINDS.mirage.y(o, i), o.r);
+                        else token(o, x, KINDS.mirage.y(o, i), o.r, true, 0, 0.42);
+                    });
+                }
+            },
+            orbit: {
+                slot: 'air',
+                make(o, c, p) {
+                    o.R = (p.R || 60) * c.sc;
+                    o.r = (p.r || 14) * (0.6 + 0.4 * c.sc);
+                    o.n = p.n;
+                    o.cx = c.px + c.pw * 0.55;
+                    o.cy = c.lane(0.36);
+                    o.per = 3.6 / (p.spd || 1);
+                },
+                act(o) {
+                    if (touch(o.cx, o.cy, 18)) return kill(o);
+                    for (let i = 0; i < o.n; i++) {
+                        const a = (phaseOf(o) + i / o.n) * TAU;
+                        if (touch(o.cx + Math.cos(a) * o.R, o.cy + Math.sin(a) * o.R, o.r + 2)) return kill(o);
+                    }
+                },
+                draw(o) {
+                    ring(o.cx, o.cy, o.R, 'rgba(71,85,105,0.5)', 3, [6, 6]);
+                    for (let i = 0; i < o.n; i++) {
+                        const a = (phaseOf(o) + i / o.n) * TAU;
+                        const x = o.cx + Math.cos(a) * o.R, y = o.cy + Math.sin(a) * o.R;
+                        line(o.cx, o.cy, x, y, 'rgba(100,116,139,0.35)', 2);
+                        disc(x, y, o.r, '#64748B');
+                        ring(x, y, o.r, '#E11D48', 3);
+                    }
+                    token(o, o.cx, o.cy, 19);
+                }
+            },
+            boss: {
+                slot: 'air',
+                make(o, c) {
+                    o.R = 78 * c.sc;
+                    o.cx = c.px + c.pw * 0.55;
+                    o.cy = c.lane(0.36);
+                    o.per = 4;
+                },
+                wave(o) { return phaseOf(o, 0.3); },
+                act(o) {
+                    if (touch(o.cx, o.cy, 26)) return kill(o);
+                    for (let i = 0; i < 4; i++) {
+                        const a = (phaseOf(o) + i / 4) * TAU;
+                        if (touch(o.cx + Math.cos(a) * o.R, o.cy + Math.sin(a) * o.R, 15)) return kill(o);
+                    }
+                    const f = KINDS.boss.wave(o);
+                    if (f > 0.86 && touch(o.cx, o.cy, o.R * 1.5)) knockAway(o, o.cx, o.cy, 380);
+                },
+                draw(o) {
+                    const f = KINDS.boss.wave(o);
+                    if (f > 0.6) ring(o.cx, o.cy, o.R * 1.5, 'rgba(37,99,235,0.6)', 3, [6, 8]);
+                    if (f > 0.86) disc(o.cx, o.cy, o.R * 1.5 * (f - 0.86) / 0.14, 'rgba(250,204,21,0.4)');
+                    for (let i = 0; i < 4; i++) {
+                        const a = (phaseOf(o) + i / 4) * TAU;
+                        sawShape(o.cx + Math.cos(a) * o.R, o.cy + Math.sin(a) * o.R, 14, gameTime * 9);
+                    }
+                    token(o, o.cx, o.cy, 27);
+                }
+            },
+            spinner: {
+                slot: 'air',
+                make(o, c, p) {
+                    o.L = (p.r || 66) * c.sc;
+                    o.cx = c.px + c.pw * 0.55;
+                    o.cy = c.lane(0.36);
+                    o.per = 3.4;
+                },
+                arms(o) {
+                    const a = phaseOf(o) * TAU;
+                    if (o.p.snip) {
+                        const w = 0.12 + 0.55 * (0.5 + 0.5 * Math.sin(a * 2));
+                        return [w, -w];
+                    }
+                    return o.p.cross ? [a, a + Math.PI / 2] : [a];
+                },
+                act(o) {
+                    for (const a of KINDS.spinner.arms(o)) {
+                        const x = Math.cos(a) * o.L, y = Math.sin(a) * o.L;
+                        if (touchLine(o.cx - x, o.cy - y, o.cx + x, o.cy + y, 11)) return kill(o);
+                    }
+                },
+                draw(o) {
+                    for (const a of KINDS.spinner.arms(o)) {
+                        const x = Math.cos(a) * o.L, y = Math.sin(a) * o.L;
+                        line(o.cx - x, o.cy - y, o.cx + x, o.cy + y, '#9F1239', 16);
+                        line(o.cx - x, o.cy - y, o.cx + x, o.cy + y, '#CBD5E1', 10);
+                        if (!o.p.cross && !o.p.snip) {
+                            emoji(o.d.icon, o.cx + x, o.cy + y, 32, a);
+                            emoji(o.d.icon, o.cx - x, o.cy - y, 32, a + Math.PI);
+                        }
+                    }
+                    token(o, o.cx, o.cy, 17);
+                }
+            },
+            pendulum: {
+                slot: 'air',
+                make(o, c, p) {
+                    o.r = (p.r || 25) * (0.55 + 0.45 * c.sc);
+                    o.cx = c.px + c.pw * (p.floor ? 0.72 : 0.55);
+                    o.oy = p.floor ? c.py : c.top - 10;
+                    o.L = p.floor ? Math.min(92, c.H * 0.3) : c.H - Math.min(125, c.H * 0.42);
+                    o.amp = p.floor ? 0.75 : Math.min(0.95, c.pw * 0.42 / o.L);
+                    o.per = 2.9 / (p.spd || 1);
+                },
+                pos(o) {
+                    const a = Math.sin(phaseOf(o) * TAU) * o.amp;
+                    return [o.cx + Math.sin(a) * o.L, o.oy + Math.cos(a) * o.L * (o.p.floor ? -1 : 1)];
+                },
+                act(o) {
+                    const [x, y] = KINDS.pendulum.pos(o);
+                    if (!touch(x, y, o.r + 3)) return;
+                    if (o.p.soft) knockAway(o, x, y, 420); else kill(o);
+                },
+                draw(o) {
+                    const [x, y] = KINDS.pendulum.pos(o);
+                    line(o.cx, o.oy, x, y, o.p.floor ? '#92400E' : '#475569', o.p.floor ? 9 : 5);
+                    token(o, x, y, o.r, !!o.p.soft, Math.atan2(o.cx - x, y - o.oy));
+                }
+            },
+            wind: {
+                slot: 'gap',
+                make(o, c) { Object.assign(o, zone(c)); o.per = 2.6; },
+                on(o) { return !o.p.pulse || phaseOf(o) < 0.5; },
+                act(o) {
+                    if (!KINDS.wind.on(o) || !inZone(o)) return;
+                    env.fx += o.p.fx * o.pow;
+                    env.fy += o.p.fy * o.pow;
+                },
+                draw(o) {
+                    const on = KINDS.wind.on(o), rgb = o.p.moon ? '196,181,253' : o.p.snow ? '186,230,253' : '224,242,254';
+                    zoneBox(o, rgb, () => {
+                        if (!on) return;
+                        const m = Math.hypot(o.p.fx, o.p.fy), ux = o.p.fx / m, uy = o.p.fy / m;
+                        for (let i = 0; i < 8; i++) {
+                            const f = frac(gameTime * 1.7 + i * 0.37);
+                            const x = o.x + o.w * (ux < -0.5 ? 1 - f : frac(i * 0.31 + 0.12));
+                            const y = o.y + o.h * (uy < -0.7 ? 1 - f : (i + 0.6) / 8.4);
+                            if (o.p.snow) disc(x, y, 5, '#FFFFFF');
+                            else line(x, y, clamp(x + ux * 32, o.x, o.x + o.w), clamp(y + uy * 32, o.y, o.y + o.h), 'rgba(255,255,255,0.9)', 3);
+                        }
+                    });
+                }
+            },
+            time: {
+                slot: 'gap',
+                make(o, c) { Object.assign(o, zone(c)); },
+                act(o) { if (inZone(o)) { env.mul *= o.p.mul; if (o.p.jam) env.jump *= o.p.jam; } },
+                draw(o) { zoneBox(o, o.p.col); }
+            },
+            jam: {
+                slot: 'gap',
+                make(o, c) { Object.assign(o, zone(c)); },
+                act(o) { if (inZone(o)) env.jump *= 0.72; },
+                draw(o) {
+                    zoneBox(o, '99,102,241', () => {
+                        for (let i = 0; i < 3; i++) ring(o.x + o.w / 2, o.y + o.h / 2, frac(gameTime * 0.6 + i / 3) * o.w * 0.48, 'rgba(99,102,241,0.55)', 3);
+                    });
+                }
+            },
+            gravity: {
+                slot: 'gap',
+                make(o, c) { Object.assign(o, zone(c)); },
+                act(o) { if (inZone(o)) { env.g = -0.55; env.flip = true; } },
+                draw(o) {
+                    zoneBox(o, '192,132,252', () => {
+                        for (let i = 0; i < 6; i++) {
+                            const x = o.x + o.w * (i + 0.5) / 6, y = o.y + o.h * (1 - frac(gameTime * 0.5 + i * 0.29));
+                            line(x - 6, y + 6, x, y, '#7E22CE', 3);
+                            line(x, y, x + 6, y + 6, '#7E22CE', 3);
+                        }
+                    });
+                }
+            },
+            poison: {
+                slot: 'gap',
+                make(o, c) { Object.assign(o, zone(c)); },
+                act(o) { if (inZone(o)) { env.poison = true; knife.poisonBy = o; } },
+                draw(o) {
+                    zoneBox(o, o.p.col, () => {
+                        for (let i = 0; i < 7; i++) {
+                            disc(o.x + o.w * frac(i * 0.37 + 0.1), o.y + o.h * (1 - frac(gameTime * 0.18 + i * 0.23)), 9 + (i % 3) * 5, 'rgba(101,163,13,0.35)');
+                        }
+                    });
+                }
+            },
+            dark: {
+                slot: 'gap',
+                make(o, c) {
+                    o.x = c.gx0 - 10; o.y = 0;
+                    o.w = c.gx1 - c.gx0 + c.pw * 0.75; o.h = height;
+                },
+                act() {},
+                draw() {},
+                over(o) {
+                    // 칼 주변만 남기고 어둡게
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(o.x, o.y, o.w, o.h);
+                    ctx.clip();
+                    const g = ctx.createRadialGradient(knife.x + 40, knife.y, 60, knife.x + 40, knife.y, 190);
+                    g.addColorStop(0, 'rgba(15,23,42,0)');
+                    g.addColorStop(1, 'rgba(15,23,42,0.93)');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(o.x, o.y, o.w, o.h);
+                    ctx.restore();
+                    emoji(o.d.icon, o.x + 30, CEILING_Y + 90, 34);
+                }
+            },
+            pull: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.R = (p.r || 150) * (0.55 + 0.45 * c.sc);
+                    o.cx = (c.gx0 + c.gx1) / 2;
+                    o.cy = c.lane(0.5);
+                    o.per = 4;
+                },
+                x(o) { return o.cx + (o.p.move ? Math.sin(phaseOf(o) * TAU) * o.p.move : 0); },
+                act(o) {
+                    const x = KINDS.pull.x(o), dx = x - knife.x, dy = o.cy - knife.y, d = Math.hypot(dx, dy) || 1;
+                    if (d > o.R) return;
+                    const k = (1 - d / o.R * 0.6), f = o.p.f * k, s = (o.p.swirl || 0) * k;
+                    env.fx += (dx * f - dy * s) / d;
+                    env.fy += (dy * f + dx * s) / d;
+                },
+                draw(o) {
+                    const x = KINDS.pull.x(o), out = o.p.f < 0;
+                    disc(x, o.cy, o.R, out ? 'rgba(96,165,250,0.16)' : 'rgba(76,29,149,0.16)');
+                    for (let i = 0; i < 3; i++) {
+                        const f = frac(gameTime * 0.55 + i / 3);
+                        ring(x, o.cy, o.R * (out ? f : 1 - f), `rgba(37,99,235,${0.15 + 0.5 * (out ? 1 - f : f)})`, 3);
+                    }
+                    token(o, x, o.cy, 22, true, o.p.swirl ? gameTime * 3 * Math.sign(o.p.swirl) : 0);
+                }
+            },
+            beam: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.n = p.n || (p.hor ? 2 : 1);
+                    o.x0 = c.gx0 + 12; o.x1 = c.gx1 - 12;
+                    o.top = c.top; o.bot = height;
+                    o.ys = p.hor ? Array.from({ length: o.n }, (_, i) => c.lane(o.n === 2 ? 0.28 + i * 0.47 : 0.16 + i * 0.31)) : [];
+                    o.per = p.hor ? 2.6 * o.n / 2 : o.n > 1 ? 3.6 : 2.7;
+                },
+                // 0 꺼짐, 1 예고, 2 켜짐
+                st(o, i) {
+                    const f = phaseOf(o, o.p.hor ? -i / o.n : -i * 0.08);
+                    const on = o.p.hor ? 0.8 / o.n : o.n > 1 ? 0.15 : 0.3, w = Math.min(0.2, 0.5 / o.per);
+                    return f < on ? 2 : f > 1 - w ? 1 : 0;
+                },
+                seg(o, i) {
+                    if (o.p.hor) return [o.x0, o.ys[i], o.x1, o.ys[i]];
+                    const x = o.n === 1 ? (o.x0 + o.x1) / 2 : (o.x0 + o.x1) / 2 + (i - (o.n - 1) / 2) * 30;
+                    return [x, o.top, x, o.bot];
+                },
+                act(o) {
+                    for (let i = 0; i < o.n; i++) if (KINDS.beam.st(o, i) === 2 && touchLine(...KINDS.beam.seg(o, i), 9)) return kill(o);
+                },
+                draw(o) {
+                    const cols = ['#EF4444', '#22C55E', '#3B82F6'];
+                    for (let i = 0; i < o.n; i++) {
+                        const s = KINDS.beam.st(o, i), g = KINDS.beam.seg(o, i);
+                        if (s === 2) ray(...g, o.n === 3 && !o.p.hor ? cols[i] : o.p.col, 13);
+                        else line(...g, s === 1 ? 'rgba(225,29,72,0.75)' : 'rgba(100,116,139,0.35)', s === 1 ? 4 : 2, [6, 8]);
+                        disc(g[0], g[1], 9, '#334155');
+                        if (o.p.hor) disc(g[2], g[3], 9, '#334155');
+                    }
+                    const g = KINDS.beam.seg(o, 0);
+                    token(o, o.p.hor ? (o.x0 + o.x1) / 2 : g[0], o.p.hor ? CEILING_Y + 22 : g[1] + 12, 15);
+                }
+            },
+            chain: {
+                slot: 'gap',
+                make(o, c) {
+                    o.x0 = c.gx0 + 30; o.x1 = c.gx1 - 30;
+                    o.cy = c.lane(0.45); o.a = c.He * 0.26;
+                    o.per = 4.2;
+                },
+                pts(o) {
+                    const a = phaseOf(o) * TAU;
+                    return [o.x0, o.cy + Math.sin(a) * o.a, o.x1, o.cy - Math.sin(a) * o.a];
+                },
+                on(o) { return frac(phaseOf(o) * 2) < 0.5; },
+                act(o) {
+                    const p = KINDS.chain.pts(o);
+                    if (touch(p[0], p[1], 15) || touch(p[2], p[3], 15) || (KINDS.chain.on(o) && touchLine(...p, 9))) kill(o);
+                },
+                draw(o) {
+                    const p = KINDS.chain.pts(o);
+                    if (KINDS.chain.on(o)) {
+                        ctx.save();
+                        ctx.strokeStyle = o.p.col;
+                        ctx.lineWidth = 6;
+                        ctx.beginPath();
+                        for (let k = 0; k <= 8; k++) {
+                            const j = k % 8 ? Math.sin(gameTime * 40 + k * 7) * 9 : 0;
+                            ctx.lineTo(p[0] + (p[2] - p[0]) * k / 8, p[1] + (p[3] - p[1]) * k / 8 + j);
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+                    } else line(...p, frac(phaseOf(o) * 2) > 0.8 ? 'rgba(225,29,72,0.7)' : 'rgba(100,116,139,0.4)', 3, [6, 8]);
+                    token(o, p[0], p[1], 15);
+                    token(o, p[2], p[3], 15);
+                }
+            },
+            sweep: {
+                slot: 'air',
+                make(o, c, p) {
+                    o.cx = c.px + c.pw * 0.55;
+                    o.cy = p.full ? c.lane(0.34) : c.top;
+                    o.L = p.full ? Math.min(105, c.H * 0.3) : c.H * 0.78;
+                    o.per = p.full ? 3.8 : 3.4;
+                },
+                end(o) {
+                    const f = phaseOf(o), a = o.p.full ? f * TAU : Math.PI / 2 + Math.sin(f * TAU) * 0.62;
+                    return [o.cx + Math.cos(a) * o.L, o.cy + Math.sin(a) * o.L];
+                },
+                on(o) { return o.p.full || frac(phaseOf(o) * 2 + 0.25) < 0.62; },
+                act(o) {
+                    if (touch(o.cx, o.cy, 17)) return kill(o);
+                    if (KINDS.sweep.on(o) && touchLine(o.cx, o.cy, ...KINDS.sweep.end(o), 9)) kill(o);
+                },
+                draw(o) {
+                    const e = KINDS.sweep.end(o);
+                    if (KINDS.sweep.on(o)) ray(o.cx, o.cy, e[0], e[1], o.p.col, 12);
+                    else line(o.cx, o.cy, e[0], e[1], 'rgba(225,29,72,0.55)', 3, [6, 8]);
+                    token(o, o.cx, o.cy, 18);
+                }
+            },
+            geyser: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.n = p.n || 1;
+                    o.w = 40;
+                    o.gx0 = c.gx0; o.gx1 = c.gx1;
+                    o.top = c.top; o.H = c.H;
+                    o.y = c.lane(0.52);
+                    o.L = (c.gx1 - c.gx0) * (p.long ? 0.95 : 0.7);
+                    o.per = p.per || 2.7;
+                },
+                lv(o, i) {
+                    const f = phaseOf(o, i / o.n);
+                    return f < 0.62 ? 0 : f < 0.72 ? (f - 0.62) * 10 : f < 0.9 ? 1 : (1 - f) * 10;
+                },
+                box(o, i) {
+                    const l = KINDS.geyser.lv(o, i);
+                    if (o.p.side) return [o.gx1 - 14 - o.L * l, o.y - 17, o.L * l, 34];
+                    const cx = o.gx0 + (o.gx1 - o.gx0) * (i + 1) / (o.n + 1), h = (height - o.top - o.H * 0.2) * l;
+                    return [cx - o.w / 2, height - h, o.w, h];
+                },
+                act(o) {
+                    for (let i = 0; i < o.n; i++) if (KINDS.geyser.lv(o, i) > 0.15 && touchBox(...KINDS.geyser.box(o, i))) return kill(o);
+                },
+                draw(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const [x, y, w, h] = KINDS.geyser.box(o, i), f = phaseOf(o, i / o.n), warn = f > 0.44 && f < 0.62;
+                        ctx.save();
+                        if (w > 1 && h > 1) {
+                            const g = o.p.side ? ctx.createLinearGradient(x + w, 0, x, 0) : ctx.createLinearGradient(0, y + h, 0, y);
+                            g.addColorStop(0, o.p.col);
+                            g.addColorStop(1, o.p.col2);
+                            ctx.fillStyle = g;
+                            ctx.beginPath();
+                            if (o.p.ice) { ctx.moveTo(x, y + h); ctx.lineTo(x + w / 2, y); ctx.lineTo(x + w, y + h); ctx.closePath(); }
+                            else ctx.roundRect(x, y, w, h, 16);
+                            ctx.fill();
+                            ctx.strokeStyle = '#E11D48';
+                            ctx.lineWidth = 2.5;
+                            ctx.stroke();
+                        }
+                        ctx.restore();
+                        const cx = o.p.side ? o.gx1 - 8 : x + w / 2, cy = o.p.side ? o.y : height - 26;
+                        if (warn) {
+                            if (o.p.side) line(cx, cy, cx - o.L, cy, 'rgba(225,29,72,0.7)', 4, [6, 8]);
+                            else line(cx, cy, cx, o.top + o.H * 0.2, 'rgba(225,29,72,0.7)', 4, [6, 8]);
+                        }
+                        token(o, cx + (warn ? Math.sin(gameTime * 50) * 2 : 0), cy, 19);
+                    }
+                }
+            },
+            riser: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.n = p.n || 1;
+                    o.r = (p.r || 22) * (0.6 + 0.4 * c.sc);
+                    o.gx0 = c.gx0; o.gx1 = c.gx1;
+                    o.apex = c.lane(p.straight ? -0.2 : 0.22);
+                    o.per = p.per || 2.5;
+                },
+                pos(o, i) {
+                    const f = phaseOf(o, i / o.n), k = f / 0.58, x = o.gx0 + (o.gx1 - o.gx0) * (i + 1) / (o.n + 1);
+                    if (f > 0.58) return null;
+                    const b = height + 40;
+                    if (o.p.straight) return [x, b + (o.apex - b) * k * k, 0];
+                    return [x + (o.n > 1 ? 0 : (k - 0.5) * 50), b + (o.apex - b) * 4 * k * (1 - k), k > 0.5 ? Math.PI : 0];
+                },
+                act(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const p = KINDS.riser.pos(o, i);
+                        if (p && p[1] > CEILING_Y && touch(p[0], p[1], o.r + 3)) return kill(o);
+                    }
+                },
+                draw(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const p = KINDS.riser.pos(o, i), x = o.gx0 + (o.gx1 - o.gx0) * (i + 1) / (o.n + 1);
+                        if (phaseOf(o, i / o.n) > 0.8) {
+                            line(x, height - 8, x, height - 60, 'rgba(225,29,72,0.8)', 5, [7, 8]);
+                            emoji('❗', x, height - 78, 24);
+                        }
+                        if (p && p[1] > CEILING_Y - 10) token(o, p[0], p[1], o.r);
+                    }
+                }
+            },
+            faller: {
+                slot: 'air',
+                make(o, c, p) {
+                    o.n = p.n || 1;
+                    o.r = (p.r || 19) * (0.6 + 0.4 * c.sc);
+                    o.xs = Array.from({ length: o.n }, (_, i) => c.px + c.pw * (o.n === 1 ? 0.62 : 0.28 + 0.62 * i / (o.n - 1)));
+                    o.y0 = c.top + 6; o.y1 = c.py - 6;
+                    o.per = p.seq ? 3.4 : 2.8;
+                },
+                st(o, i) {
+                    const f = phaseOf(o, o.p.seq ? -i * 0.1 : -i / o.n), t = f * o.per, fall = o.p.fast ? 0.42 : 0.6;
+                    if (t < 0.6) return [0, 0];                        // 흔들리며 예고
+                    if (t < 0.6 + fall) return [1, Math.pow((t - 0.6) / fall, 1.6)];
+                    return [2, 0];
+                },
+                xy(o, i, k) { return [o.xs[i] + (o.p.slant || 0) * (0.5 - k), o.y0 + (o.y1 - o.y0) * k]; },
+                act(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const [s, k] = KINDS.faller.st(o, i);
+                        if (s === 1) { const [x, y] = KINDS.faller.xy(o, i, k); if (touch(x, y, o.r + 2)) return kill(o); }
+                    }
+                },
+                draw(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const [s, k] = KINDS.faller.st(o, i);
+                        if (s === 2) continue;
+                        const [x, y] = KINDS.faller.xy(o, i, k), [ex, ey] = KINDS.faller.xy(o, i, 1);
+                        ctx.fillStyle = 'rgba(225,29,72,0.4)';
+                        ctx.fillRect(ex - o.r, ey + 2, o.r * 2, 6);
+                        token(o, x + (s === 0 ? Math.sin(gameTime * 45) * 3 : 0), y, o.r);
+                    }
+                }
+            },
+            crusher: {
+                slot: 'air',
+                make(o, c, p) {
+                    o.n = p.n || 1;
+                    o.r = (p.r || 26) * (0.6 + 0.4 * c.sc);
+                    o.xs = Array.from({ length: o.n }, (_, i) => c.px + c.pw * (o.n === 1 ? 0.62 : 0.42 + 0.42 * i));
+                    o.y0 = c.top + 12; o.y1 = c.py - o.r;
+                    o.per = p.per || 2.9;
+                },
+                pos(o, i) {
+                    const e = Math.pow((Math.sin((phaseOf(o) + i / o.n) * TAU) + 1) / 2, 3);
+                    return [o.xs[i] + (o.p.drift ? Math.sin(phaseOf(o) * TAU * 0.999 + 1) * o.p.drift : 0), o.y0 + (o.y1 - o.y0) * e];
+                },
+                act(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const [x, y] = KINDS.crusher.pos(o, i);
+                        if (o.p.plain ? touchBox(x - 23, y - 27, 46, 54) : touch(x, y, o.r + 3)) return kill(o);
+                    }
+                },
+                draw(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const [x, y] = KINDS.crusher.pos(o, i);
+                        ctx.fillStyle = 'rgba(225,29,72,0.35)';
+                        ctx.fillRect(x - o.r, o.y1 + o.r - 4, o.r * 2, 6);
+                        line(x, 0, x, y, '#334155', o.p.plain ? 5 : 3);
+                        if (o.p.plain) {
+                            ctx.fillStyle = '#1E293B';
+                            ctx.beginPath();
+                            ctx.roundRect(x - 24, y - 28, 48, 56, 8);
+                            ctx.fill();
+                            ctx.strokeStyle = '#E11D48';
+                            ctx.lineWidth = 3;
+                            ctx.stroke();
+                            ctx.fillStyle = '#FACC15';
+                            ctx.fillRect(x - 18, y + 12, 36, 8);
+                        } else token(o, x, y, o.r);
+                    }
+                }
+            },
+            gate: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.w = 34;
+                    o.x = (c.gx0 + c.gx1) / 2 - 17;
+                    o.top = c.top; o.H = c.H;
+                    o.per = p.slide ? 4.6 : 3;
+                },
+                // 열린 구멍의 위쪽과 아래쪽
+                hole(o) {
+                    const f = phaseOf(o);
+                    if (o.p.slide) {
+                        const m = o.top + o.H * (0.48 + Math.sin(f * TAU) * 0.18), s = o.H * 0.24;
+                        return [m - s, m + s];
+                    }
+                    const k = f < 0.5 ? 1 : f < 0.62 ? 1 - (f - 0.5) / 0.12 : f < 0.78 ? 0 : (f - 0.78) / 0.22;
+                    if (o.p.top) return [o.top + o.H * (1.05 - 0.95 * k), height];
+                    const m = o.top + o.H * 0.5, s = o.H * (0.04 + 0.4 * k);
+                    return [m - s, m + s];
+                },
+                act(o) {
+                    const [a, b] = KINDS.gate.hole(o);
+                    if (touchBox(o.x, 0, o.w, a) || touchBox(o.x, b, o.w, height + 200)) kill(o);
+                },
+                draw(o) {
+                    const [a, b] = KINDS.gate.hole(o);
+                    const part = (y, h, edge, dir) => {
+                        if (h <= 0) return;
+                        ctx.fillStyle = o.p.teeth ? '#3F6212' : o.p.top ? '#475569' : o.p.slide ? '#0F766E' : '#B45309';
+                        ctx.fillRect(o.x, y, o.w, h);
+                        ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+                        ctx.lineWidth = 2;
+                        for (let k = edge; dir > 0 ? k > y : k < y + h; k -= dir * 22) line(o.x, k, o.x + o.w, k, 'rgba(0,0,0,0.2)', 2);
+                        ctx.fillStyle = o.p.teeth ? '#FFFFFF' : '#E11D48';
+                        if (o.p.teeth) for (let i = 0; i < 3; i++) {
+                            const tx = o.x - 6 + i * 16;
+                            ctx.beginPath();
+                            ctx.moveTo(tx, edge); ctx.lineTo(tx + 8, edge + dir * 16); ctx.lineTo(tx + 16, edge);
+                            ctx.fill();
+                        } else ctx.fillRect(o.x - 4, edge - (dir > 0 ? 7 : 0), o.w + 8, 7);
+                    };
+                    part(CEILING_Y - 10, a - CEILING_Y + 10, a, 1);
+                    if (!o.p.top) part(b, height - b, b, -1);
+                    token(o, o.x + o.w / 2, Math.max(CEILING_Y + 18, a - 28), 18);
+                }
+            },
+            glass: {
+                slot: 'gap',
+                make(o, c) { o.x = (c.gx0 + c.gx1) / 2; o.w = 14; },
+                act(o) {
+                    if (o.s.broken || !touchBox(o.x - 4, 0, o.w + 8, height + 200)) return;
+                    o.s.broken = true;
+                    knife.vx = -140;
+                    knife.vy = Math.min(knife.vy, -220);
+                    sound.playSlice();
+                    triggerShake(6, 0.12);
+                    spawnJuiceParticles(knife.x + 30, knife.y, '#BAE6FD', 18);
+                },
+                draw(o) {
+                    if (o.s.broken) return;
+                    ctx.fillStyle = 'rgba(186,230,253,0.65)';
+                    ctx.fillRect(o.x, CEILING_Y, o.w, height);
+                    ctx.strokeStyle = '#2563EB';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(o.x, CEILING_Y, o.w, height);
+                    token(o, o.x + o.w / 2, CEILING_Y + 40, 18, true);
+                }
+            },
+            shooter: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.r = p.r * (0.7 + 0.3 * c.sc);
+                    o.x1 = c.px + 12; o.x0 = c.gx0 - 40;
+                    o.n = p.lanes || 1;
+                    o.ys = Array.from({ length: o.n }, (_, i) => c.lane(o.n === 1 ? 0.5 : 0.3 + i * 0.4));
+                    o.per = 1;
+                    o.gapT = p.lanes ? 2.3 : 1.7;
+                    o.H = c.He;
+                },
+                shots(o) {
+                    const res = [], v = o.p.v * o.sp, D = o.x1 - o.x0, sp = v * o.gapT / Math.sqrt(o.sp);
+                    for (let i = 0; i < o.n; i++) {
+                        for (let d = frac(gameTime * v / sp + o.ph + i / o.n) * sp; d < D; d += sp) {
+                            const k = d / D;
+                            res.push([o.x1 - d, o.ys[i] + (o.p.wave ? Math.sin(d / 28) * o.p.wave : 0) - (o.p.arc ? 4 * k * (1 - k) * Math.min(o.p.arc, o.H * 0.25) - 20 : 0)]);
+                        }
+                    }
+                    return res;
+                },
+                act(o) { for (const [x, y] of KINDS.shooter.shots(o)) if (touch(x, y, o.r + 2)) return kill(o); },
+                draw(o) {
+                    for (const y of o.ys) {
+                        ctx.fillStyle = '#334155';
+                        ctx.beginPath();
+                        ctx.roundRect(o.x1 - 8, y - 15, 30, 30, 7);
+                        ctx.fill();
+                    }
+                    for (const [x, y] of KINDS.shooter.shots(o)) {
+                        if (o.p.orb) { disc(x, y, o.r + 3, '#E11D48'); disc(x, y, o.r, o.p.orb); disc(x, y, o.r * 0.45, '#FFFFFF'); }
+                        else if (o.p.flip) {
+                            line(x - 20, y, x + 22, y, '#78350F', 5);
+                            ctx.fillStyle = '#E11D48';
+                            ctx.beginPath();
+                            ctx.moveTo(x - 30, y); ctx.lineTo(x - 14, y - 9); ctx.lineTo(x - 14, y + 9);
+                            ctx.fill();
+                        } else token(o, x, y, o.r, false, o.p.arc ? -gameTime * 6 : 0);
+                    }
+                    for (const y of o.ys) emoji(o.d.icon, o.x1 + 7, y, 20);
+                }
+            },
+            tongue: {
+                slot: 'gap',
+                make(o, c) { o.x = c.px + 20; o.y = c.py - 18; o.L = Math.min(170, c.gx1 - c.gx0); o.per = 2.8; },
+                len(o) {
+                    const f = phaseOf(o);
+                    return f < 0.62 ? 0 : Math.sin((f - 0.62) / 0.38 * Math.PI) * o.L;
+                },
+                end(o) { const l = KINDS.tongue.len(o); return [o.x - l * 0.86, o.y - l * 0.5]; },
+                act(o) {
+                    if (touch(o.x, o.y, 16)) return kill(o);
+                    if (KINDS.tongue.len(o) > 8 && touchLine(o.x, o.y, ...KINDS.tongue.end(o), 10)) kill(o);
+                },
+                draw(o) {
+                    const e = KINDS.tongue.end(o), f = phaseOf(o);
+                    if (f > 0.42 && f < 0.62) line(o.x, o.y, o.x - o.L * 0.86, o.y - o.L * 0.5, 'rgba(225,29,72,0.6)', 3, [6, 8]);
+                    if (KINDS.tongue.len(o) > 2) { line(o.x, o.y, e[0], e[1], '#F43F5E', 12); disc(e[0], e[1], 11, '#BE123C'); }
+                    token(o, o.x, o.y, 19);
+                }
+            },
+            homing: {
+                slot: 'air',
+                make(o, c, p) {
+                    o.cx = c.px + c.pw * 0.9; o.cy = c.lane(0.22);
+                    o.r = 17 * (0.7 + 0.3 * c.sc);
+                    o.life = p.life || 5;
+                    o.s = { x: o.cx, y: o.cy, t: 0, on: false, dead: false };
+                },
+                soft(o) { return o.p.blink && frac(gameTime * 0.55 + o.ph) < 0.45; },
+                tick(o, dt) {
+                    const s = o.s;
+                    if (s.dead) return;
+                    if (!s.on) { if (o.cx - knife.x < 330) s.on = true; return; }
+                    s.t += dt;
+                    if (s.t > o.life) { s.dead = true; return; }
+                    if (s.t < 0.5) return;
+                    const a = Math.atan2(knife.y - s.y, knife.x - s.x), v = o.p.v * Math.min(1.5, o.sp);
+                    s.x += Math.cos(a) * v * dt;
+                    s.y += Math.sin(a) * v * dt;
+                    // 꽂혀 있는 칼에 닿으면 힘을 잃고 사라짐
+                    if (knife.stuck && Math.hypot(knife.x - s.x, knife.y - s.y) < 26) s.dead = true;
+                },
+                act(o) { if (!o.s.dead && o.s.t > 0.5 && !KINDS.homing.soft(o) && touch(o.s.x, o.s.y, o.r + 2)) kill(o); },
+                draw(o) {
+                    const s = o.s;
+                    if (s.dead) return;
+                    const a = s.t > o.life - 1 ? 0.5 + 0.4 * Math.sin(gameTime * 20) : 1;
+                    if (s.on && s.t < 0.5) ring(s.x, s.y, o.r + 12, '#E11D48', 3, [5, 6]);
+                    const soft = KINDS.homing.soft(o);
+                    token(o, s.x, s.y, o.r, soft, 0, soft ? 0.4 : a);
+                }
+            },
+            mine: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.cx = (c.gx0 + c.gx1) / 2; o.cy = c.lane(0.5);
+                    o.R = (p.r || 92) * (0.6 + 0.4 * c.sc);
+                    o.per = 2.4;
+                    o.s = { f: -1, cd: 0, rest: 0 };
+                },
+                y(o) { return o.cy + Math.sin(gameTime * 2 + o.ph * 6) * (o.p.bob || 10); },
+                tick(o, dt) {
+                    const s = o.s, y = KINDS.mine.y(o);
+                    if (o.p.auto) return;
+                    if (s.rest > 0) { s.rest -= dt; return; }
+                    if (s.f < 0) { if (Math.hypot(knife.x - o.cx, knife.y - y) < o.R) s.f = 0; return; }
+                    s.f += dt;
+                    if (s.f > 0.45) {
+                        s.f = -1; s.rest = 2.4; s.boom = 1;
+                        if (!knife.stuck && Math.hypot(knife.x - o.cx, knife.y - y) < o.R * 1.15) { s.cd = 0; knockAway(o, o.cx, y, 430); }
+                    }
+                },
+                act(o) {
+                    if (o.p.auto && phaseOf(o) > 0.88 && touch(o.cx, KINDS.mine.y(o), o.R)) knockAway(o, o.cx, KINDS.mine.y(o), 420);
+                },
+                draw(o) {
+                    const s = o.s, y = KINDS.mine.y(o), f = phaseOf(o);
+                    if (s.boom > 0) disc(o.cx, y, o.R * (1.2 - s.boom * 0.5), `rgba(251,146,60,${s.boom * 0.7})`);
+                    if (o.p.auto) {
+                        if (f > 0.5) ring(o.cx, y, o.R, 'rgba(37,99,235,0.5)', 2, [6, 8]);
+                        if (f > 0.88) for (let i = 1; i < 4; i++) ring(o.cx, y, o.R * i / 3 * ((f - 0.88) / 0.12), '#2563EB', 4);
+                    }
+                    if (s.rest > 0) return;
+                    if (s.f >= 0) ring(o.cx, y, o.R, 'rgba(37,99,235,0.8)', 3, [6, 8]);
+                    token(o, o.cx, y, 21 + (s.f >= 0 ? Math.sin(gameTime * 40) * 3 : 0), true);
+                }
+            },
+            burst: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.cx = (c.gx0 + c.gx1) / 2; o.cy = c.lane(0.46);
+                    o.R = (p.r || 88) * (0.6 + 0.4 * c.sc);
+                    o.per = p.per || 2.6;
+                },
+                act(o) {
+                    const f = phaseOf(o);
+                    if (touch(o.cx, o.cy, 18) || (f > 0.87 && touch(o.cx, o.cy, o.R))) kill(o);
+                },
+                draw(o) {
+                    const f = phaseOf(o), col = o.p.col || '#F97316';
+                    ring(o.cx, o.cy, o.R, 'rgba(225,29,72,0.55)', 2.5, [6, 8]);
+                    if (f > 0.87) {
+                        ctx.save(); ctx.globalAlpha = 0.75; disc(o.cx, o.cy, o.R, col); ctx.restore();
+                        ring(o.cx, o.cy, o.R, '#E11D48', 5);
+                    } else {
+                        ctx.save(); ctx.globalAlpha = 0.3; disc(o.cx, o.cy, o.R * f / 0.87, col); ctx.restore();
+                    }
+                    token(o, o.cx + (f > 0.7 ? Math.sin(gameTime * 50) * 2 : 0), o.cy, 19);
+                }
+            },
+            portal: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.n = p.n || 1;
+                    o.pts = Array.from({ length: o.n }, (_, i) => [c.gx0 + (c.gx1 - c.gx0) * (o.n === 1 ? 0.5 : 0.25 + i * 0.5), c.lane(o.n === 1 ? 0.48 : 0.32 + i * 0.32)]);
+                    o.outY = c.lane(0.4);
+                    o.R = 95;
+                },
+                act(o) {
+                    for (const [x, y] of o.pts) {
+                        const d = Math.hypot(knife.x - x, knife.y - y) || 1;
+                        if (o.p.pull && d < o.R) { env.fx += (x - knife.x) / d * 420; env.fy += (y - knife.y) / d * 420; }
+                        if (!(o.s.cd > 0) && touch(x, y, 24)) {
+                            const r = seeded(o);
+                            o.s.cd = 1.2;
+                            knife.x = clamp(x + (r < 0.55 ? 120 + r * 120 : -90 - r * 70), 60, finishX - 120);
+                            knife.y = o.outY;
+                            knife.vy = -200;
+                            knife.vx = 200;
+                            knife.safe = 0.55;
+                            knife.trail = [];
+                            sound.playSpring();
+                            spawnJuiceParticles(knife.x, knife.y, '#C084FC', 14);
+                            return;
+                        }
+                    }
+                },
+                draw(o) {
+                    for (const [x, y] of o.pts) {
+                        if (o.p.pull) disc(x, y, o.R, 'rgba(126,34,206,0.12)');
+                        for (let i = 0; i < 3; i++) ring(x, y, 14 + i * 6 + Math.sin(gameTime * 6 + i) * 2, ['#C084FC', '#818CF8', '#2563EB'][i], 4);
+                        emoji(o.d.icon, x, y, 26, gameTime * 2, o.s.cd > 0 ? 0.4 : 1);
+                    }
+                }
+            },
+            cloud: {
+                slot: 'air',
+                make(o, c, p) {
+                    o.cx = c.px + c.pw * 0.55;
+                    o.y = c.top + 24; o.y1 = c.py;
+                    o.mv = p.move || 24;
+                    o.w = p.rain ? 64 : 26;
+                    o.per = p.per || 2.8;
+                    o.on = (p.on || 0.45) / o.per;
+                },
+                x(o) { return o.cx + Math.sin(gameTime * 0.9 + o.ph * 6) * o.mv; },
+                act(o) {
+                    const x = KINDS.cloud.x(o);
+                    if (touch(x, o.y, 22) || (phaseOf(o) < o.on && touchBox(x - o.w / 2, o.y, o.w, o.y1 - o.y))) kill(o);
+                },
+                draw(o) {
+                    const x = KINDS.cloud.x(o), f = phaseOf(o), col = o.p.col || '#FACC15';
+                    if (f < o.on) {
+                        if (o.p.rain) {
+                            ctx.fillStyle = 'rgba(163,230,53,0.3)';
+                            ctx.fillRect(x - o.w / 2, o.y, o.w, o.y1 - o.y);
+                            for (let i = 0; i < 14; i++) {
+                                const rx = x - o.w / 2 + o.w * frac(i * 0.37), ry = o.y + (o.y1 - o.y) * frac(gameTime * 2 + i * 0.23);
+                                line(rx, ry, rx, ry + 12, '#4D7C0F', 3);
+                            }
+                        } else if (o.p.move) {
+                            ctx.fillStyle = 'rgba(74,222,128,0.65)';
+                            ctx.fillRect(x - o.w / 2, o.y, o.w, o.y1 - o.y);
+                            line(x, o.y, x, o.y1, '#FFFFFF', 7);
+                        } else {
+                            ctx.save();
+                            ctx.strokeStyle = col;
+                            ctx.lineWidth = 9;
+                            ctx.beginPath();
+                            for (let k = 0; k <= 7; k++) ctx.lineTo(x + (k % 7 ? (k % 2 ? 11 : -11) : 0), o.y + (o.y1 - o.y) * k / 7);
+                            ctx.stroke();
+                            ctx.restore();
+                        }
+                    } else if (f > 1 - 0.55 / o.per) line(x, o.y, x, o.y1, 'rgba(225,29,72,0.75)', 4, [6, 8]);
+                    token(o, x, o.y, 23);
+                }
+            },
+            roller: {
+                slot: 'plat',
+                make(o, c, p) {
+                    o.r = p.r * (0.7 + 0.3 * c.sc);
+                    o.x0 = c.px + 24; o.x1 = c.px + c.pw - 22;
+                    o.y = c.py;
+                    o.per = 3.8 / (p.spd || 1);
+                    o.n = p.train || 1;
+                },
+                pos(o, i) {
+                    const f = frac(phaseOf(o) - i * 0.045), k = f < 0.5 ? f * 2 : 2 - f * 2;
+                    return [o.x0 + (o.x1 - o.x0) * k, o.y - o.r - (o.p.hop ? Math.abs(Math.sin(f * TAU * 2.5)) * o.p.hop : 0), k];
+                },
+                act(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const [x, y] = KINDS.roller.pos(o, i);
+                        if (touch(x, y, o.r + 2)) return kill(o);
+                    }
+                },
+                draw(o) {
+                    for (let i = o.n - 1; i >= 0; i--) {
+                        const [x, y] = KINDS.roller.pos(o, i);
+                        if (i > 0) { disc(x, y, o.r * 0.85, '#65A30D'); ring(x, y, o.r * 0.85, '#E11D48', 2.5); }
+                        else token(o, x, y, o.r, false, o.p.train ? 0 : x / o.r);
+                    }
+                }
+            },
+            shock: {
+                slot: 'plat',
+                make(o, c) {
+                    o.cx = c.px + c.pw * 0.75; o.y = c.py;
+                    o.D = c.pw * 0.68; o.per = 2.8;
+                    o.h = 30;
+                },
+                w(o) { const f = phaseOf(o); return f > 0.4 && f < 0.75 ? (f - 0.4) / 0.35 : -1; },
+                act(o) {
+                    const f = phaseOf(o), lift = f < 0.4 ? Math.sin(f / 0.4 * Math.PI) * 60 : 0;
+                    if (touch(o.cx, o.y - 24 - lift, 23)) return kill(o);
+                    const w = KINDS.shock.w(o);
+                    if (w >= 0 && touchBox(o.cx - o.D * w - 12, o.y - o.h, 26, o.h)) kill(o);
+                },
+                draw(o) {
+                    const f = phaseOf(o), lift = f < 0.4 ? Math.sin(f / 0.4 * Math.PI) * 60 : 0, w = KINDS.shock.w(o);
+                    if (w >= 0) {
+                        const x = o.cx - o.D * w;
+                        ctx.fillStyle = 'rgba(225,29,72,0.75)';
+                        ctx.beginPath();
+                        ctx.moveTo(x - 14, o.y); ctx.quadraticCurveTo(x - 10, o.y - o.h, x + 2, o.y - o.h); ctx.lineTo(x + 14, o.y);
+                        ctx.fill();
+                    }
+                    token(o, o.cx, o.y - 24 - lift, 24);
+                }
+            },
+            wave: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.r = (p.r || (p.ball ? 18 : 28)) * (0.7 + 0.3 * c.sc);
+                    o.x1 = c.gx1 + 10; o.x0 = c.gx0 - 10;
+                    o.y = c.lane(0.86) - (p.ball ? 0 : 6);
+                    o.per = p.per || 3.2;
+                    o.n = p.train || (p.ball ? 3 : 1);
+                    o.go = p.slow ? 0.7 : 0.5;
+                },
+                pos(o, i) {
+                    const f = frac(phaseOf(o) - i * (o.p.ball ? 0.13 : 0.075)) / o.go;
+                    return f > 1 ? null : [o.x1 - (o.x1 - o.x0) * f, o.y + (o.p.ball ? 0 : Math.sin(f * 14) * 4), Math.min(1, f * 6, (1 - f) * 6)];
+                },
+                act(o) {
+                    for (let i = 0; i < o.n; i++) {
+                        const q = KINDS.wave.pos(o, i);
+                        if (q && q[2] > 0.5 && touch(q[0], q[1], o.r + 2)) return kill(o);
+                    }
+                },
+                draw(o) {
+                    line(o.x0, o.y + o.r + 5, o.x1, o.y + o.r + 5, 'rgba(71,85,105,0.45)', 5, [10, 8]);
+                    if (phaseOf(o) > 0.86) emoji('❗', o.x1 - 14, o.y - o.r - 14, 24);
+                    for (let i = 0; i < o.n; i++) {
+                        const q = KINDS.wave.pos(o, i);
+                        if (q) token(o, q[0], q[1], o.r, false, o.p.ball ? q[0] / o.r : 0, clamp(q[2], 0, 1));
+                    }
+                }
+            },
+            bumper: {
+                slot: 'gap',
+                make(o, c, p) {
+                    o.r = (p.r || 25) * (0.7 + 0.3 * c.sc);
+                    const m = (c.gx0 + c.gx1) / 2;
+                    o.pts = p.n ? [[m - 48, c.lane(0.62)], [m, c.lane(0.32)], [m + 48, c.lane(0.62)]] : [[m, c.lane(0.5)]];
+                    o.a = c.He * 0.2;
+                    o.per = 2.6;
+                },
+                pos(o, i) {
+                    const [x, y] = o.pts[i], f = phaseOf(o);
+                    if (o.p.punch) return [x + 60 - (f > 0.65 ? Math.sin((f - 0.65) / 0.35 * Math.PI) * 120 : 0), y];
+                    return [x, y + (o.p.n ? 0 : Math.sin(f * TAU) * o.a)];
+                },
+                act(o) {
+                    for (let i = 0; i < o.pts.length; i++) {
+                        const [x, y] = KINDS.bumper.pos(o, i);
+                        const hit = o.p.tall ? touchBox(x - 14, y - 52, 28, 104) : touch(x, y, o.r + 4);
+                        if (!hit) continue;
+                        if (o.p.rand) { if (!(o.s.cd > 0)) { const a = seeded(o) * TAU; knock(o, Math.cos(a) * 380, Math.sin(a) * 300 - 180); } }
+                        else if (o.p.punch) knock(o, -430, -240);
+                        else if (o.p.tall) knock(o, knife.x < x ? -300 : 300, knife.vy * 0.4 - 160);
+                        else knockAway(o, x, y, 340);
+                    }
+                },
+                draw(o) {
+                    for (let i = 0; i < o.pts.length; i++) {
+                        const [x, y] = KINDS.bumper.pos(o, i), k = (o.s.anim || 0) * 5;
+                        if (o.p.punch) line(o.pts[i][0] + 88, y, x, y, '#64748B', 9, [4, 7]);
+                        if (o.p.tall) {
+                            ctx.fillStyle = '#93C5FD';
+                            ctx.beginPath();
+                            ctx.roundRect(x - 13, y - 52, 26, 104, 12);
+                            ctx.fill();
+                            ctx.strokeStyle = '#2563EB';
+                            ctx.lineWidth = 4;
+                            ctx.stroke();
+                            emoji(o.d.icon, x, y, 28);
+                        } else token(o, x, y, o.r + k, true);
+                    }
+                }
+            },
+            web: {
+                slot: 'gap',
+                make(o, c) { o.cx = (c.gx0 + c.gx1) / 2; o.cy = c.lane(0.48); o.R = Math.min(62, c.He * 0.2); },
+                act(o) {
+                    // 한 번 걸리면 멈추고, 다시 탭하면 빠져나옴
+                    if (o.s.used || !touch(o.cx, o.cy, o.R)) return;
+                    o.s.used = true;
+                    knife.vx = o.p.hard ? -210 : 0;
+                    knife.vy = o.p.hard ? -120 : 40;
+                    knife.vAngle = 3;
+                    sound.playStick();
+                    triggerShake(4, 0.1);
+                },
+                draw(o) {
+                    const col = o.p.hard ? '#64748B' : '#FFFFFF', a = o.s.used ? 0.35 : 1;
+                    ctx.save();
+                    ctx.globalAlpha = a;
+                    for (let i = 0; i < 8; i++) line(o.cx, o.cy, o.cx + Math.cos(i * TAU / 8) * o.R, o.cy + Math.sin(i * TAU / 8) * o.R, col, 2.5);
+                    for (let i = 1; i < 4; i++) ring(o.cx, o.cy, o.R * i / 3, i === 3 ? '#2563EB' : col, 2.5);
+                    ctx.restore();
+                    emoji(o.d.icon, o.cx, o.cy, 30, 0, a);
+                }
+            },
+            // 발판 자체가 바뀌는 종류. 실제 동작은 updateBases에서 처리
+            base: {
+                slot: 'base',
+                make(o, c, p) {
+                    const b = c.plat;
+                    o.plat = b;
+                    b.mode = p.mode;
+                    b.opt = p;
+                    b.icon = o.d.icon;
+                    b.st = { t: 0, gone: 0 };
+                    b.sp = o.sp;
+                    b.ph = o.ph;
+                    if (p.narrow) b.w = Math.min(b.w, 150);
+                    if (p.mode === 'move') {
+                        b.axis = Math.random() < 0.5 ? 'y' : 'x';
+                        b.amp = b.axis === 'y' ? Math.min(46, c.H * 0.12) : 38;
+                    }
+                    b.h = 42;
+                    const look = { move: ['#475569', '#38BDF8'], collapse: ['#78350F', '#F59E0B'], vanish: ['#7DD3FC', '#E0F2FE'], toss: ['#7C2D12', '#FB7185'], belt: ['#1E293B', '#64748B'] }[p.mode];
+                    b.color = look[0];
+                    b.topColor = look[1];
+                },
+                act() {},
+                draw(o) {
+                    const b = o.plat;
+                    if (b.st.gone > 0 || b.off) return;
+                    const shake = b.st.t > 0 ? Math.sin(gameTime * 60) * 2 : 0;
+                    emoji(o.d.icon, b.x + b.w / 2 + shake, b.y + 27, 24);
+                    if (b.mode === 'belt') for (let i = 0; i < 5; i++) {
+                        const x = b.x + b.w * (1 - frac(gameTime * 0.4 + i / 5));
+                        line(x, b.y + 5, x + 7, b.y + 11, '#FFFFFF', 3);
+                    }
+                }
+            }
+        };
+
+        // 발판 움직임과 특수 발판 처리
+        function updateBases(dt) {
+            for (const p of platforms) {
+                if (!p.mode) continue;
+                const ox = p.x, oy = p.y, held = knife.stuck && knife.stuckPlatform === p;
+                const release = (vx, vy) => {
+                    knife.stuck = false;
+                    knife.stuckPlatform = null;
+                    knife.vx = vx;
+                    knife.vy = vy;
+                    knife.vAngle = vy < 0 ? (vx < 0 ? -8 : 11) : 3;
+                };
+                if (p.mode === 'move') {
+                    const a = gameTime * 1.7 * p.sp + p.ph * TAU;
+                    if (p.axis === 'x') p.x = p.baseX + Math.sin(a) * p.amp;
+                    else p.y = p.baseY + Math.sin(a) * p.amp;
+                } else if (p.mode === 'vanish') {
+                    const f = frac(gameTime * p.sp / 4 + p.ph);
+                    p.off = f > 0.72;
+                    p.blink = f > 0.52 && !p.off;
+                    if (p.off && held && gameState === STATE.PLAYING) release(0, 20);
+                } else if (p.mode === 'collapse' || p.mode === 'toss') {
+                    if (p.st.gone > 0) p.st.gone -= dt;
+                    else if (held && gameState === STATE.PLAYING) {
+                        p.st.t += dt;
+                        if (p.st.t > p.opt.wait) {
+                            p.st.t = 0;
+                            if (p.mode === 'toss') {
+                                release(p.opt.back ? -190 : 330, -520);
+                                sound.playSpring();
+                            } else {
+                                p.st.gone = 2.2;
+                                release(0, 30);
+                                spawnJuiceParticles(p.x + p.w / 2, p.y + 10, '#92400E', 12);
+                            }
+                        }
+                    } else p.st.t = 0;
+                } else if (p.mode === 'belt' && held && gameState === STATE.PLAYING) {
+                    knife.x += p.opt.v * dt;
+                    if (getKnifeTip().x < p.x) release(0, 20);
+                }
+                p.dx = p.x - ox;
+                p.dy = p.y - oy;
+            }
+        }
+
+        function tickObstacles(dt) {
+            for (const o of obstacles) {
+                if (o.s.cd > 0) o.s.cd -= dt;
+                if (o.s.anim > 0) o.s.anim = Math.max(0, o.s.anim - dt * 5);
+                if (o.s.boom > 0) o.s.boom = Math.max(0, o.s.boom - dt * 3);
+                if (KINDS[o.d.kind].tick && gameState === STATE.PLAYING) KINDS[o.d.kind].tick(o, dt);
+            }
+        }
+
+        function resetEnv() {
+            env.g = 1; env.mul = 1; env.fx = 0; env.fy = 0; env.jump = 1; env.flip = false; env.poison = false;
+        }
+
+        // 칼이 날아가는 동안 장애물의 영향을 적용. 실패했으면 true
+        function actObstacles() {
+            resetEnv();
+            for (const o of obstacles) {
+                if (Math.abs(o.mid - knife.x) > o.reach) continue;
+                KINDS[o.d.kind].act(o);
+                if (gameState !== STATE.PLAYING) return true;
+            }
+            return false;
+        }
+
+        function placeObstacle(d, c) {
+            const o = {
+                d, p: d.opt, s: {},
+                ph: Math.random(), seed: Math.random() * 1000, per: 3,
+                sp: c.speed, pow: Math.min(1.35, 0.85 + c.speed * 0.15),
+                mid: (c.gx0 + c.px + c.pw) / 2,
+                reach: (c.px + c.pw - c.gx0) / 2 + 260
+            };
+            KINDS[d.kind].make(o, c, d.opt);
+            o.s.cd = 0;
+            obstacles.push(o);
+        }
+
+        // 이번 스테이지에 나올 장애물 목록. 첫 번째가 이번에 새로 추가된 것
+        function pickStageObstacles(stageNum) {
+            const total = OBSTACLE_GUIDE.length, top = Math.min(stageNum, total);
+            const pool = OBSTACLE_GUIDE.slice(0, top);
+            const star = stageNum <= total ? pool[top - 1] : pool[Math.floor(Math.random() * total)];
+            const want = Math.min(top, 3 + Math.floor(stageNum / 8), 9);
+            const picked = [star];
+            while (picked.length < want) {
+                // 절반은 최근에 나온 장애물에서 고름
+                const from = Math.random() < 0.5 ? Math.max(0, top - 15) : 0;
+                const d = pool[from + Math.floor(Math.random() * (top - from))];
+                if (!picked.includes(d)) picked.push(d);
+            }
+            return picked;
+        }
+
+        function drawObstacles(over) {
+            const x0 = cameraX - 320, x1 = cameraX + width + 320;
+            for (const o of obstacles) {
+                if (o.mid < x0 - o.reach || o.mid > x1 + o.reach) continue;
+                const k = KINDS[o.d.kind];
+                if (over) { if (k.over) k.over(o); } else k.draw(o);
+            }
+        }
+
         function buildStage(stageNum) {
             platforms = [];
-            spikes = [];
-            sawblades = [];
-            bouncePads = [];
-            windZones = [];
-            crushers = [];
+            obstacles = [];
             items = [];
             slicedHalves = [];
             particles = [];
             floatingTexts = [];
             stageScore = 0;
             cameraX = 0;
+            resetEnv();
 
             const baseY = floorY - 30;
+            const top = CEILING_Y + 8;
             // 시작 플랫폼
-            platforms.push({ x: -100, y: baseY, w: 420, h: 120, color: '#92400E', topColor: '#22C55E', moving: false });
+            platforms.push({ x: -100, y: baseY, w: 420, h: 120, color: '#92400E', topColor: '#22C55E' });
 
             // 나이프 시작 위치
             knife.x = 170;
@@ -788,191 +2229,83 @@
             knife.angle = 0.85;
             knife.vAngle = 0;
             knife.stuck = true;
+            knife.stuckPlatform = null;
             knife.trail = [];
+            knife.safe = 0;
+            knife.poison = 0;
+
+            const total = OBSTACLE_GUIDE.length;
+            // 코스 길이: 15구간까지는 빠르게, 그 뒤로는 천천히 계속 늘어남
+            const numSections = 5 + Math.min(10, Math.floor(stageNum * 0.35)) + Math.floor(stageNum / 40);
+            // 움직임 속도: 120탄까지 1.35배, 그 뒤로도 계속 빨라지되 1.8배를 넘지 않음
+            const speed = 0.85 + Math.min(stageNum, total) / total * 0.5 + 0.45 * (1 - Math.exp(-Math.max(0, stageNum - total) / 120));
+            const cast = pickStageObstacles(stageNum);
+            const star = cast[0];
+            const second = clamp(0.15 + stageNum * 0.012, 0, 0.85);
+            const third = clamp((stageNum - 15) * 0.007, 0, 0.55);
 
             let curX = 320;
-            // 무한 스테이지: 레벨이 오를수록 코스 구간 수도 계속 증가
-            const numSections = 5 + Math.floor(stageNum * 0.8);
-            // 7레벨 이상부터 무한 난이도 보정 (장애물 밀도/속도 끝없이 상승)
-            const extraTier = Math.max(0, stageNum - 6);
-            // 돌풍 구역 겹침 방지용 마지막 끝 좌표
-            let lastWindEndX = -Infinity;
-
             for (let i = 0; i < numSections; i++) {
-                const gap = 90 + Math.random() * 85 + Math.min(stageNum * 5, 55);
-                curX += gap;
-
-                const platW = Math.max(150, 200 + Math.random() * 140 - Math.min(extraTier * 4, 45));
-                const offsetY = (Math.random() - 0.5) * (90 + Math.min(extraTier * 6, 60));
-                const platY = Math.max(height * 0.42, Math.min(floorY - 20, baseY + offsetY));
-
-                // Lv.5+ 움직이는 발판 (레벨이 오를수록 확률 및 속도 무한 상승)
-                const canMove = i > 0 && Math.random() < Math.min(0.45 + stageNum * 0.06, 0.85);
-                const moveAxis = Math.random() < 0.5 ? 'y' : 'x';
-                const plat = {
-                    x: curX,
-                    y: platY,
-                    baseX: curX,
-                    baseY: platY,
-                    w: platW,
-                    h: canMove ? 42 : (height - platY + 100),
-                    color: canMove ? '#475569' : '#92400E',
-                    topColor: canMove ? '#38BDF8' : (i % 2 === 0 ? '#16A34A' : '#84CC16'),
-                    moving: canMove,
-                    moveAxis: moveAxis,
-                    moveAmp: moveAxis === 'y' ? 42 + Math.random() * 25 + Math.min(extraTier * 3, 40) : 32 + Math.random() * 20 + Math.min(extraTier * 2, 30),
-                    moveSpeed: 1.6 + Math.random() * 0.8 + extraTier * 0.14,
-                    phase: Math.random() * Math.PI * 2,
-                    dx: 0,
-                    dy: 0
+                // 이 구간에 놓을 장애물 고르기 (자리마다 하나씩). 첫 구간은 비워 둠
+                const chosen = [], slots = new Set();
+                const add = d => {
+                    const s = KINDS[d.kind].slot;
+                    if (slots.has(s)) return false;
+                    // 같은 발판의 위와 공중이 동시에 막히지 않게
+                    if ((s === 'air' && slots.has('plat')) || (s === 'plat' && slots.has('air'))) return false;
+                    if (s === 'base' && slots.has('plat') || s === 'plat' && slots.has('base')) return false;
+                    slots.add(s);
+                    chosen.push(d);
+                    return true;
                 };
-                // 1레벨 장애물 5배 축소 (레벨이 오를수록 점진 증가)
-                const spikeCount = !canMove && i > 0
-                    ? Math.floor(Math.min(1 + Math.floor((stageNum - 1) * 0.5), 6))
-                    : 0;
-                for (let k = 0; k < spikeCount; k++) {
-                    const segW = (platW - 30) / Math.max(1, spikeCount);
-                    const spikeX = curX + 15 + k * segW;
-                    spikes.push({
-                        x: spikeX,
-                        y: platY,
-                        w: Math.max(28, segW - 6),
-                        h: 38 + Math.min(extraTier * 2, 18)
-                    });
-                }
-
-                // 1레벨 바운스 패드 축소 (확률 배치)
-                if (!canMove && i > 0 && Math.random() < (stageNum === 1 ? 0.35 : 0.6)) {
-                    const padX = curX + 15 + Math.random() * Math.max(10, platW - 75);
-                    bouncePads.push({
-                        x: padX,
-                        y: platY - 12,
-                        w: 58,
-                        h: 12,
-                        bounceAnim: 0
-                    });
-                }
-
-                // 1레벨 회전 톱날 대폭 축소 (약 1/5 수준)
                 if (i > 0) {
-                    const sawMax = stageNum === 1 ? (i % 2 === 0 ? 1 : 0) : Math.min(1 + Math.floor(stageNum * 0.5), 6);
-                    for (let sIdx = 0; sIdx < sawMax; sIdx++) {
-                        const isHorizontal = sIdx % 2 === 0;
-                        const laneY = CEILING_Y + 55 + ((platY - CEILING_Y - 90) * ((sIdx + 0.5) / Math.max(1, sawMax)));
-                        sawblades.push({
-                            baseX: curX - gap * 0.5 + ((platW + gap) * (sIdx / Math.max(1, sawMax))),
-                            baseY: laneY,
-                            x: 0,
-                            y: 0,
-                            r: 20 + Math.min(extraTier, 10),
-                            axis: isHorizontal ? 'x' : 'y',
-                            amp: isHorizontal ? Math.min(70 + extraTier * 4, platW * 0.4) : Math.min(55 + extraTier * 3, (platY - CEILING_Y) * 0.22),
-                            speed: 1.9 + (stageNum * 0.14) + Math.random() * 0.4,
-                            phase: Math.random() * Math.PI * 2,
-                            angle: 0
-                        });
-                    }
+                    if (i % 2 === 1) add(star);
+                    let need = 1 + (Math.random() < second ? 1 : 0) + (Math.random() < third ? 1 : 0);
+                    if (stageNum === 1) need = chosen.length;
+                    for (let t = 0; t < 12 && chosen.length < need; t++) add(cast[Math.floor(Math.random() * cast.length)]);
                 }
 
-                // 상단 공중 톱날 (1레벨은 아주 적게)
-                if (i > 0 && (stageNum > 1 || i === Math.floor(numSections / 2))) {
-                    const highCount = stageNum === 1 ? 1 : Math.min(1 + Math.floor(extraTier / 2), 3);
-                    for (let hIdx = 0; hIdx < highCount; hIdx++) {
-                        sawblades.push({
-                            baseX: curX - gap * 0.3 + (platW * 0.4 * hIdx),
-                            baseY: CEILING_Y + 60 + Math.random() * 75,
-                            x: 0,
-                            y: 0,
-                            r: 20 + Math.min(extraTier, 8),
-                            axis: 'x',
-                            amp: Math.min(60 + extraTier * 4, platW * 0.4),
-                            speed: 1.8 + stageNum * 0.12,
-                            phase: Math.random() * Math.PI * 2,
-                            angle: 0
-                        });
-                    }
-                }
+                const gap = (slots.has('gap') ? 200 : 110) + Math.random() * 60;
+                const gx0 = curX;
+                curX += gap;
+                const platW = (slots.has('air') || slots.has('plat') ? 250 : 190) + Math.random() * 60;
+                const offsetY = (Math.random() - 0.5) * Math.min(100, height * 0.14);
+                const platY = Math.max(height * 0.5, Math.min(floorY - 20, baseY + offsetY));
+                const plat = {
+                    x: curX, y: platY, baseX: curX, baseY: platY,
+                    w: platW, h: height - platY + 100,
+                    color: '#92400E', topColor: i % 2 === 0 ? '#16A34A' : '#84CC16',
+                    dx: 0, dy: 0
+                };
+                platforms.push(plat);
 
-                // 중간 공간(허공) 차단용 중앙 톱날 (1레벨 축소)
-                if (i > 0 && stageNum >= 2) {
-                    const midCount = Math.min(1 + Math.floor(extraTier / 2), 3);
-                    for (let mIdx = 0; mIdx < midCount; mIdx++) {
-                        const midY = CEILING_Y + 90 + ((platY - CEILING_Y - 130) * (mIdx / Math.max(1, midCount - 1)));
-                        sawblades.push({
-                            baseX: curX - gap * (0.3 + 0.4 * (mIdx / Math.max(1, midCount - 1))),
-                            baseY: midY,
-                            x: 0,
-                            y: 0,
-                            r: 22 + Math.min(extraTier, 10),
-                            axis: 'y',
-                            amp: Math.min(50 + extraTier * 4, (platY - CEILING_Y) * 0.22),
-                            speed: 1.7 + stageNum * 0.12,
-                            phase: Math.random() * Math.PI * 2,
-                            angle: 0
-                        });
-                    }
-                }
+                const H = platY - top;
+                const c = {
+                    stage: stageNum, speed, plat, top, H,
+                    gx0, gx1: curX, px: curX, pw: platW, py: platY,
+                    sc: clamp(H / 430, 0.45, 1),
+                    // 높은 화면에서도 장애물이 칼이 지나는 높이에 오도록 기준을 발판 쪽에 둠
+                    He: Math.min(H, 340),
+                    lane: f => platY - Math.min(H, 340) * (1 - f)
+                };
+                chosen.forEach(d => placeObstacle(d, c));
 
-                // 돌풍 구역: 서로 겹쳐서 넓어지지 않도록 엄격히 간격 유지 + 1레벨 축소
-                const windX = curX - gap + 10;
-                const windW = Math.max(60, Math.min(110, gap - 15));
-                const canPlaceWind = i > 0 && windX > lastWindEndX + 80 && Math.random() < (stageNum === 1 ? 0.35 : 0.65);
-                if (canPlaceWind) {
-                    const dir = Math.random() < 0.5 ? 'left' : 'up';
-                    const windPower = 1.0 + extraTier * 0.1;
-                    windZones.push({
-                        x: windX,
-                        y: CEILING_Y + 20,
-                        w: windW,
-                        h: Math.max(180, platY - CEILING_Y - 40),
-                        dir: dir,
-                        fx: (dir === 'left' ? -300 : -50) * windPower,
-                        fy: (dir === 'up' ? -580 : -70) * windPower
-                    });
-                    lastWindEndX = windX + windW;
-                }
-
-                // 낙하 철추 (1레벨은 1개 이하로 축소)
-                if (!canMove && i > 0 && Math.random() < (stageNum === 1 ? 0.35 : 0.7)) {
-                    const crusherMax = stageNum === 1 ? 1 : Math.min(1 + Math.floor(extraTier / 2), 3);
-                    for (let cIdx = 0; cIdx < crusherMax; cIdx++) {
-                        const cx = curX + 20 + ((platW - 70) / Math.max(1, crusherMax)) * cIdx;
-                        crushers.push({
-                            x: cx,
-                            w: 48,
-                            h: 56,
-                            topY: CEILING_Y + 10,
-                            bottomY: platY - 56,
-                            y: CEILING_Y + 10,
-                            phase: Math.random() * Math.PI * 2,
-                            cycleSpeed: 1.5 + (stageNum * 0.1),
-                            warning: false
-                        });
-                    }
-                }
-
-                // 슬라이스 오브젝트 배치 (공중 + 플랫폼 위)
+                // 썰 과일 배치 (발판 위와 발판 사이)
                 const itemCount = 1 + Math.floor(Math.random() * 2);
                 for (let j = 0; j < itemCount; j++) {
                     const type = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
                     items.push({
                         x: curX + 35 + (j + 1) * ((platW - 70) / (itemCount + 1)),
                         y: platY - type.radius - 10 - (j % 2 === 0 ? 0 : 75),
-                        type: type,
-                        sliced: false,
-                        rot: Math.random() * Math.PI * 2
+                        type, sliced: false, rot: Math.random() * Math.PI * 2
                     });
                 }
-
-                // 갭 위 공중 오브젝트
                 if (Math.random() < 0.75) {
                     const type = ITEM_TYPES[Math.floor(Math.random() * ITEM_TYPES.length)];
                     items.push({
                         x: curX - gap / 2,
-                        y: Math.min(platY, baseY) - 95 - Math.random() * 55,
-                        type: type,
-                        sliced: false,
-                        rot: Math.random() * Math.PI * 2
+                        y: Math.max(top + 40, Math.min(platY, baseY) - 95 - Math.random() * 55),
+                        type, sliced: false, rot: Math.random() * Math.PI * 2
                     });
                 }
 
@@ -981,15 +2314,7 @@
 
             // 결승선 전 마지막 안전 플랫폼
             curX += 110;
-            platforms.push({
-                x: curX,
-                y: baseY,
-                w: 220,
-                h: 200,
-                color: '#78350F',
-                topColor: '#EAB308',
-                moving: false
-            });
+            platforms.push({ x: curX, y: baseY, w: 220, h: 200, color: '#78350F', topColor: '#EAB308' });
 
             // 결승선 보너스 타워 X좌표
             finishX = curX + 260;
@@ -1007,7 +2332,7 @@
                 document.getElementById('unlockText').textContent = `NEW 장애물: ${unlocked.name} 등장!`;
             } else if (stageNum > OBSTACLE_GUIDE.length) {
                 document.getElementById('unlockIcon').textContent = '🔥';
-                document.getElementById('unlockText').textContent = `Lv.${stageNum} 장애물 밀도·속도 UP! (+${stageNum - OBSTACLE_GUIDE.length}단계)`;
+                document.getElementById('unlockText').textContent = `Lv.${stageNum} 장애물 120종 총출동! 더 길고 빨라집니다`;
             } else {
                 return;
             }
@@ -1032,8 +2357,9 @@
 
             // 포물선 점프 + 앞쪽 회전(플립)
             knife.stuck = false;
+            knife.stuckPlatform = null;
             knife.vx = 250;
-            knife.vy = -560;
+            knife.vy = env.flip ? 330 : -560 * env.jump;
             knife.vAngle = 11.2; // 시계 방향 회전
             sound.playJump();
 
@@ -1125,51 +2451,8 @@
                 return;
             }
 
-            // 움직이는 발판 업데이트
-            platforms.forEach(p => {
-                if (!p.moving) return;
-                const oldX = p.x;
-                const oldY = p.y;
-                if (p.moveAxis === 'x') {
-                    p.x = p.baseX + Math.sin(gameTime * p.moveSpeed + p.phase) * p.moveAmp;
-                } else {
-                    p.y = p.baseY + Math.sin(gameTime * p.moveSpeed + p.phase) * p.moveAmp;
-                }
-                p.dx = p.x - oldX;
-                p.dy = p.y - oldY;
-            });
-
-            // 회전 톱날 업데이트
-            sawblades.forEach(s => {
-                s.angle += 7.5 * dt;
-                if (s.axis === 'x') {
-                    s.x = s.baseX + Math.sin(gameTime * s.speed + s.phase) * s.amp;
-                    s.y = s.baseY;
-                } else {
-                    s.x = s.baseX;
-                    s.y = s.baseY + Math.sin(gameTime * s.speed + s.phase) * s.amp;
-                }
-            });
-
-            // 바운스 패드 애니메이션 감쇠
-            bouncePads.forEach(bp => {
-                if (bp.bounceAnim > 0) bp.bounceAnim = Math.max(0, bp.bounceAnim - dt * 5);
-            });
-
-            // 낙하 철추 업데이트
-            crushers.forEach(c => {
-                const cycle = (Math.sin(gameTime * c.cycleSpeed + c.phase) + 1) / 2;
-                // 빠르게 떨어지고 천천히 올라가는 패턴
-                const eased = Math.pow(cycle, 3);
-                const prevY = c.y;
-                c.y = c.topY + (c.bottomY - c.topY) * eased;
-                c.warning = (c.y - prevY > 0.5 && c.y < c.bottomY - 10);
-                if (prevY < c.bottomY - 6 && c.y >= c.bottomY - 6) {
-                    if (Math.abs(c.x - knife.x) < width * 0.55) {
-                        sound.playThud();
-                    }
-                }
-            });
+            updateBases(dt);
+            tickObstacles(dt);
 
             // 파티클 업데이트
             for (let i = particles.length - 1; i >= 0; i--) {
@@ -1213,20 +2496,25 @@
                 knife.x += knife.stuckPlatform.dx || 0;
                 knife.y += knife.stuckPlatform.dy || 0;
             }
+            if (knife.safe > 0) knife.safe -= dt;
+            if (knife.stuck) resetEnv();
             if (!knife.stuck) {
-                knife.vy += 1350 * dt; // 중력
+                if (actObstacles()) return;
 
-                // Lv.4+ 돌풍 구역 힘 적용
-                for (let w of windZones) {
-                    if (knife.x >= w.x && knife.x <= w.x + w.w && knife.y >= w.y && knife.y <= w.y + w.h) {
-                        knife.vx += w.fx * dt;
-                        knife.vy += w.fy * dt;
-                    }
+                // 독 안개: 안에 있으면 쌓이고, 나오면 서서히 빠짐
+                knife.poison = clamp((knife.poison || 0) + (env.poison ? dt / 1.5 : -dt * 0.6), 0, 1);
+                if (knife.poison >= 1) {
+                    kill(knife.poisonBy);
+                    return;
                 }
 
-                knife.x += knife.vx * dt;
-                knife.y += knife.vy * dt;
-                knife.angle += knife.vAngle * dt;
+                const kdt = dt * env.mul;
+                knife.vy += (1350 * env.g + env.fy) * kdt; // 중력 + 장애물의 힘
+                knife.vx = clamp(knife.vx + env.fx * kdt, -520, 520);
+                knife.x += knife.vx * kdt;
+                knife.y += knife.vy * kdt;
+                knife.angle += knife.vAngle * kdt;
+                if (knife.x < 40) { knife.x = 40; knife.vx = Math.abs(knife.vx) * 0.4; }
 
                 // 궤적 저장
                 const tip = getKnifeTip();
@@ -1268,54 +2556,6 @@
                     }
                 }
 
-                // 2) 가시(장애물) 충돌 판정
-                for (let sp of spikes) {
-                    if (
-                        tip.x > sp.x + 6 && tip.x < sp.x + sp.w - 6 &&
-                        tip.y > sp.y - sp.h + 4 && tip.y < sp.y + 4
-                    ) {
-                        triggerGameOver('빨간 가시에 닿았습니다!');
-                        return;
-                    }
-                }
-
-                // 2-1) Lv.2+ 회전 톱날 충돌 판정
-                for (let s of sawblades) {
-                    if (Math.hypot(tip.x - s.x, tip.y - s.y) < s.r + 6 || Math.hypot(knife.x - s.x, knife.y - s.y) < s.r + 8) {
-                        triggerGameOver('회전 톱날에 닿았습니다!');
-                        return;
-                    }
-                }
-
-                // 2-2) Lv.3+ 바운스 패드 충돌 판정
-                for (let bp of bouncePads) {
-                    if (
-                        (tip.x >= bp.x && tip.x <= bp.x + bp.w && tip.y >= bp.y - 6 && tip.y <= bp.y + bp.h + 6) ||
-                        (knife.x >= bp.x && knife.x <= bp.x + bp.w && knife.y >= bp.y - 10 && knife.y <= bp.y + bp.h + 10)
-                    ) {
-                        if (knife.vy > -120) {
-                            knife.vy = -690;
-                            knife.vx = -150 + (Math.random() - 0.5) * 140;
-                            knife.vAngle = -10.5;
-                            bp.bounceAnim = 1;
-                            sound.playSpring();
-                            triggerShake(5, 0.1);
-                            floatingTexts.push({ x: bp.x + bp.w / 2, y: bp.y - 20, text: 'BOING!', color: '#FACC15', life: 0.6 });
-                        }
-                    }
-                }
-
-                // 2-3) Lv.6+ 낙하 철추 충돌 판정
-                for (let c of crushers) {
-                    if (
-                        (tip.x >= c.x && tip.x <= c.x + c.w && tip.y >= c.y && tip.y <= c.y + c.h) ||
-                        (knife.x >= c.x && knife.x <= c.x + c.w && knife.y >= c.y && knife.y <= c.y + c.h)
-                    ) {
-                        triggerGameOver('낙하 철추에 깔렸습니다!');
-                        return;
-                    }
-                }
-
                 // 3) 결승선 보너스 타워 충돌 판정
                 for (let seg of towerSegments) {
                     if (
@@ -1337,6 +2577,7 @@
                 // 4) 플랫폼(바닥) 충돌 판정: 칼날 vs 손잡이
                 const handle = getKnifeHandle();
                 for (let p of platforms) {
+                    if (p.off || (p.st && p.st.gone > 0)) continue;
                     // 칼날 끝이 플랫폼에 닿음 -> 꽂힘!
                     if (tip.x >= p.x && tip.x <= p.x + p.w && tip.y >= p.y && tip.y <= p.y + 28) {
                         const sinA = Math.sin(knife.angle);
@@ -1350,7 +2591,7 @@
                             knife.trail = [];
                             sound.playStick();
                             triggerShake(4, 0.08);
-                            spawnJuiceParticles(tip.x, p.y, p.moving ? '#38BDF8' : '#D97706', 6);
+                            spawnJuiceParticles(tip.x, p.y, p.mode ? p.topColor : '#D97706', 6);
                             break;
                         }
                     }
@@ -1461,6 +2702,17 @@
         function drawPlatforms() {
             platforms.forEach(p => {
                 if (p.x + p.w < cameraX - 50 || p.x > cameraX + width + 50) return;
+                if (p.off || (p.st && p.st.gone > 0)) {
+                    // 사라진 발판은 자리만 점선으로 표시
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(71,85,105,0.5)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([8, 8]);
+                    ctx.strokeRect(p.x, p.y, p.w, 30);
+                    ctx.restore();
+                    return;
+                }
+                ctx.globalAlpha = p.blink ? 0.55 + 0.35 * Math.sin(gameTime * 18) : 1;
                 // 나무/흙 몸통
                 ctx.fillStyle = p.color;
                 ctx.beginPath();
@@ -1476,32 +2728,7 @@
                 // 하이라이트
                 ctx.fillStyle = 'rgba(255,255,255,0.22)';
                 ctx.fillRect(p.x + 12, p.y + 4, p.w - 24, 5);
-            });
-        }
-
-        function drawSpikes() {
-            spikes.forEach(sp => {
-                if (sp.x + sp.w < cameraX - 50 || sp.x > cameraX + width + 50) return;
-                const count = 3;
-                const sw = sp.w / count;
-                for (let i = 0; i < count; i++) {
-                    const sx = sp.x + i * sw;
-                    ctx.fillStyle = '#E11D48';
-                    ctx.beginPath();
-                    ctx.moveTo(sx, sp.y);
-                    ctx.lineTo(sx + sw / 2, sp.y - sp.h);
-                    ctx.lineTo(sx + sw, sp.y);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    ctx.fillStyle = '#FDA4AF';
-                    ctx.beginPath();
-                    ctx.moveTo(sx + sw * 0.25, sp.y);
-                    ctx.lineTo(sx + sw / 2, sp.y - sp.h + 4);
-                    ctx.lineTo(sx + sw * 0.5, sp.y);
-                    ctx.closePath();
-                    ctx.fill();
-                }
+                ctx.globalAlpha = 1;
             });
         }
 
@@ -1524,140 +2751,6 @@
                 ctx.fill();
             }
             ctx.restore();
-        }
-
-        function drawSawblades() {
-            sawblades.forEach(s => {
-                if (s.x + s.r < cameraX - 60 || s.x - s.r > cameraX + width + 60) return;
-                ctx.save();
-                // 레일 선
-                ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
-                ctx.lineWidth = 4;
-                ctx.setLineDash([6, 6]);
-                ctx.beginPath();
-                if (s.axis === 'x') {
-                    ctx.moveTo(s.baseX - s.amp, s.baseY);
-                    ctx.lineTo(s.baseX + s.amp, s.baseY);
-                } else {
-                    ctx.moveTo(s.baseX, s.baseY - s.amp);
-                    ctx.lineTo(s.baseX, s.baseY + s.amp);
-                }
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                ctx.translate(s.x, s.y);
-                ctx.rotate(s.angle);
-
-                // 톱니
-                const teeth = 10;
-                ctx.fillStyle = '#94A3B8';
-                ctx.beginPath();
-                for (let i = 0; i < teeth * 2; i++) {
-                    const ang = (i / (teeth * 2)) * Math.PI * 2;
-                    const rad = i % 2 === 0 ? s.r + 4 : s.r - 5;
-                    if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-                    else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
-                }
-                ctx.closePath();
-                ctx.fill();
-                ctx.strokeStyle = '#334155';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-
-                // 중심부
-                ctx.fillStyle = '#E11D48';
-                ctx.beginPath();
-                ctx.arc(0, 0, s.r * 0.38, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = '#F8FAFC';
-                ctx.beginPath();
-                ctx.arc(0, 0, s.r * 0.16, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.restore();
-            });
-        }
-
-        function drawBouncePads() {
-            bouncePads.forEach(bp => {
-                if (bp.x + bp.w < cameraX - 50 || bp.x > cameraX + width + 50) return;
-                const compress = bp.bounceAnim * 5;
-                // 스프링 받침
-                ctx.fillStyle = '#475569';
-                ctx.fillRect(bp.x + 8, bp.y + 6, bp.w - 16, 8);
-                // 상단 노란 패드
-                ctx.fillStyle = '#FACC15';
-                ctx.beginPath();
-                ctx.roundRect(bp.x, bp.y - compress, bp.w, 10, 5);
-                ctx.fill();
-                ctx.strokeStyle = '#B45309';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-            });
-        }
-
-        function drawWindZones() {
-            windZones.forEach(w => {
-                if (w.x + w.w < cameraX - 50 || w.x > cameraX + width + 50) return;
-                ctx.save();
-                ctx.fillStyle = 'rgba(224, 242, 254, 0.25)';
-                ctx.fillRect(w.x, w.y, w.w, w.h);
-
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
-                ctx.lineWidth = 3;
-                ctx.lineCap = 'round';
-                const lines = 6;
-                for (let i = 0; i < lines; i++) {
-                    const phase = (gameTime * 1.8 + i * 0.35) % 1;
-                    ctx.beginPath();
-                    if (w.dir === 'left') {
-                        const lx = w.x + w.w * (1 - phase);
-                        const ly = w.y + (w.h / (lines + 1)) * (i + 1);
-                        ctx.moveTo(lx, ly);
-                        ctx.lineTo(Math.max(w.x, lx - 34), ly);
-                    } else {
-                        const lx = w.x + (w.w / (lines + 1)) * (i + 1);
-                        const ly = w.y + w.h * (1 - phase);
-                        ctx.moveTo(lx, ly);
-                        ctx.lineTo(lx, Math.max(w.y, ly - 38));
-                    }
-                    ctx.stroke();
-                }
-                ctx.restore();
-            });
-        }
-
-        function drawCrushers() {
-            crushers.forEach(c => {
-                if (c.x + c.w < cameraX - 50 || c.x > cameraX + width + 50) return;
-                ctx.save();
-                // 경고 그림자
-                if (c.warning) {
-                    ctx.fillStyle = 'rgba(225, 29, 72, 0.35)';
-                    ctx.fillRect(c.x - 4, c.bottomY + c.h - 6, c.w + 8, 8);
-                }
-                // 체인
-                ctx.strokeStyle = '#334155';
-                ctx.lineWidth = 5;
-                ctx.beginPath();
-                ctx.moveTo(c.x + c.w / 2, c.topY - 120);
-                ctx.lineTo(c.x + c.w / 2, c.y);
-                ctx.stroke();
-
-                // 철추 몸체
-                ctx.fillStyle = '#1E293B';
-                ctx.beginPath();
-                ctx.roundRect(c.x, c.y, c.w, c.h, 8);
-                ctx.fill();
-                ctx.strokeStyle = '#64748B';
-                ctx.lineWidth = 3;
-                ctx.stroke();
-
-                // 위험 줄무늬
-                ctx.fillStyle = '#FACC15';
-                ctx.fillRect(c.x + 6, c.y + c.h - 16, c.w - 12, 8);
-                ctx.restore();
-            });
         }
 
         function drawItemShape(type, half = 0) {
@@ -1838,6 +2931,15 @@
             });
         }
 
+        // 독 게이지: 칼 위에 표시
+        function drawPoison() {
+            if (!(knife.poison > 0.02)) return;
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.fillRect(knife.x - 32, knife.y - 62, 64, 10);
+            ctx.fillStyle = knife.poison > 0.7 ? '#E11D48' : '#65A30D';
+            ctx.fillRect(knife.x - 30, knife.y - 60, 60 * knife.poison, 6);
+        }
+
         function render() {
             ctx.clearRect(0, 0, width, height);
             drawBackground();
@@ -1850,16 +2952,14 @@
             }
             ctx.translate(-cameraX + sx, sy);
 
-            drawWindZones();
             drawPlatforms();
-            drawSpikes();
-            drawBouncePads();
-            drawSawblades();
-            drawCrushers();
-            drawCeilingSpikes();
             drawTower();
+            drawObstacles(false);
+            drawCeilingSpikes();
             drawItems();
             drawKnife();
+            drawObstacles(true);
+            drawPoison();
             drawParticlesAndTexts();
 
             ctx.restore();
