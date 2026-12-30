@@ -94,5 +94,13 @@
     "thumbnail": "./assets/thumbs/bingle-knife.webp",
     "category": "액션",
     "description": "화면을 탭해 칼을 회전시키며 날려 과일과 간식을 시원하게 썰고 결승 지점까지 나아가는 액션 게임입니다. 스테이지마다 하나씩 늘어나는 120가지 장애물을 피하고, 모은 코인으로 새 칼을 살 수 있습니다."
+  },
+  {
+    "id": "dont-trust-jump",
+    "title": "믿지 마 점프",
+    "url": "./dont-trust-jump/",
+    "thumbnail": "./assets/thumbs/dont-trust-jump.webp",
+    "category": "액션",
+    "description": "바닥도 발판도 둥지도 믿을 수 없는 함정 점프 게임입니다. 겁 많은 병아리를 둥지까지 데려다주세요. 무너지는 바닥, 튀어나오는 가시, 도망가는 둥지가 기다리는 200개 스테이지에 도전할 수 있습니다."
   }
 ]

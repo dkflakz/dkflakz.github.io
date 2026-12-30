@@ -1,0 +1,2688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>믿지 마 점프 | 무료 함정 점프 웹게임</title>
+    <meta name="description" content="바닥도 둥지도 믿을 수 없는 무료 함정 점프 웹게임. 겁 많은 병아리를 둥지까지 데려다주세요. 200개 스테이지를 설치 없이 바로 즐기세요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PLAY ARCADE LAB" />
+    <meta property="og:title" content="믿지 마 점프 | 무료 함정 점프 웹게임" />
+    <meta property="og:description" content="바닥도 둥지도 믿을 수 없는 무료 함정 점프 웹게임. 겁 많은 병아리를 둥지까지 데려다주세요. 200개 스테이지를 설치 없이 바로 즐기세요." />
+    <meta property="og:url" content="https://dkflakz.github.io/dont-trust-jump/" />
+    <meta property="og:image" content="https://dkflakz.github.io/assets/thumbs/dont-trust-jump.webp" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Black+Han+Sans&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0f2e3a;
+            color: #f2fbff;
+            font-family: 'Jua', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .game-wrapper {
+            width: 100%;
+            max-width: min(980px, max(320px, calc((100vh - 118px) * 16 / 9)));
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        /* 상단 HUD */
+        .hud {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: #17465a;
+            border: 3px solid #08202a;
+            border-radius: 14px;
+            padding: 8px 14px;
+            box-shadow: 0 4px 0 #08202a;
+        }
+        .hud-left {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+        }
+        .brand-title {
+            font-family: 'Black Han Sans', sans-serif;
+            font-size: 1.2rem;
+            color: #ffd23f;
+            margin-right: 4px;
+            letter-spacing: 0.5px;
+        }
+        .badge {
+            background: #1f8a8a;
+            color: #fff8ee;
+            padding: 4px 10px;
+            border-radius: 9px;
+            border: 2px solid #08202a;
+            font-size: 0.92rem;
+            letter-spacing: 0.3px;
+        }
+        .badge-chapter {
+            background: #23647a;
+            color: #d8f3ff;
+        }
+        .badge-death {
+            background: #e0526e;
+        }
+        .hud-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .btn {
+            font-family: 'Jua', sans-serif;
+            background: #7fd8be;
+            color: #0b2530;
+            border: 3px solid #08202a;
+            border-radius: 10px;
+            padding: 5px 10px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #08202a;
+            transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+        }
+        .btn:hover {
+            background: #a3ead5;
+        }
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #08202a;
+        }
+        .btn-accent {
+            background: #ff7a59;
+            color: #fff8ee;
+        }
+        .btn-accent:hover {
+            background: #ff957a;
+        }
+        .btn-danger {
+            background: #9e2a2b;
+            color: #fff8ee;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        /* 캔버스 영역 */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #cdeefd;
+            border: 4px solid #08202a;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 0 #08202a, 0 12px 28px rgba(0,0,0,0.5);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        /* 오버레이 */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 38, 50, 0.93);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 18px;
+            z-index: 20;
+            backdrop-filter: blur(3px);
+        }
+        .overlay.hidden {
+            display: none;
+        }
+        .overlay h1 {
+            font-family: 'Black Han Sans', sans-serif;
+            font-size: clamp(2.1rem, 5.5vw, 3.6rem);
+            color: #ffd23f;
+            margin: 0 0 10px 0;
+            text-shadow: 0 4px 0 #08202a;
+            letter-spacing: 2px;
+        }
+        .overlay p {
+            font-size: clamp(0.95rem, 2.2vw, 1.18rem);
+            color: #f2fbff;
+            margin: 0 0 20px 0;
+            line-height: 1.55;
+        }
+        .btn-large {
+            font-size: 1.2rem;
+            padding: 10px 26px;
+            border-radius: 13px;
+            box-shadow: 0 5px 0 #08202a;
+        }
+        .rank-badge {
+            display: inline-block;
+            font-family: 'Black Han Sans', sans-serif;
+            font-size: 2.5rem;
+            color: #ffd166;
+            background: #1f5a6e;
+            border: 4px solid #08202a;
+            border-radius: 16px;
+            padding: 6px 24px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 0 #08202a;
+        }
+        /* 스테이지 선택 모달 */
+        .modal-box {
+            width: 97%;
+            max-width: 820px;
+            max-height: 94%;
+            background: #17465a;
+            border: 4px solid #08202a;
+            border-radius: 18px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 8px 0 #08202a;
+            overflow: hidden;
+        }
+        .modal-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #1f5a6e;
+            padding-bottom: 8px;
+        }
+        .modal-title {
+            font-size: 1.22rem;
+            color: #ffd23f;
+            margin: 0;
+        }
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .toggle-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.86rem;
+            color: #f2fbff;
+            cursor: pointer;
+            background: #1d5267;
+            padding: 5px 9px;
+            border-radius: 10px;
+            border: 2px solid #08202a;
+        }
+        .toggle-label input {
+            width: 16px;
+            height: 16px;
+            accent-color: #ff7a59;
+            cursor: pointer;
+        }
+        .practice-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 3px;
+        }
+        .practice-notice {
+            font-size: 0.72rem;
+            color: #ffb703;
+            background: rgba(158, 42, 43, 0.35);
+            border: 1px solid #9e2a2b;
+            border-radius: 6px;
+            padding: 2px 7px;
+            line-height: 1.25;
+        }
+        .practice-notice.locked {
+            color: #ffccd5;
+            background: rgba(158, 42, 43, 0.75);
+            border-color: #e63946;
+        }
+        /* 리더보드 스타일 */
+        .lb-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: #103848;
+            border: 2px solid #1f5a6e;
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+        .lb-input {
+            flex: 1;
+            min-width: 140px;
+            font-family: 'Jua', sans-serif;
+            font-size: 0.95rem;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 2px solid #08202a;
+            background: #f2fbff;
+            color: #0b2530;
+            outline: none;
+        }
+        .lb-summary {
+            font-size: 0.84rem;
+            color: #ffd166;
+            width: 100%;
+            text-align: left;
+        }
+        .lb-disabled-box {
+            width: 100%;
+            background: rgba(158, 42, 43, 0.35);
+            border: 2px solid #e63946;
+            border-radius: 10px;
+            padding: 9px 12px;
+            color: #ffd6d6;
+            font-size: 0.88rem;
+            text-align: center;
+        }
+        .lb-msg {
+            font-size: 0.82rem;
+            color: #80ed99;
+            min-height: 18px;
+            text-align: left;
+        }
+        .lb-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 2px;
+        }
+        .lb-row {
+            display: grid;
+            grid-template-columns: 46px 1.4fr 0.9fr 0.8fr 0.8fr 62px;
+            align-items: center;
+            gap: 6px;
+            background: #1b4d62;
+            border: 2px solid #08202a;
+            border-radius: 10px;
+            padding: 7px 10px;
+            font-size: 0.88rem;
+            text-align: center;
+        }
+        .lb-row.header {
+            background: #0d303e;
+            color: #ffd23f;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+        }
+        .lb-row.top1 { background: #5a5420; border-color: #ffd166; }
+        .lb-row.top2 { background: #3c5663; border-color: #cbd5e1; }
+        .lb-row.top3 { background: #5a4030; border-color: #d97706; }
+        .lb-name {
+            text-align: left;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .lb-empty {
+            padding: 24px 10px;
+            color: #a9d3df;
+            font-size: 0.95rem;
+        }
+        .chapter-tabs {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            max-height: 112px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .ch-tab {
+            font-family: 'Jua', sans-serif;
+            background: #1d5267;
+            color: #bfe3ee;
+            border: 2px solid #08202a;
+            border-radius: 8px;
+            padding: 4px 3px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: background 0.12s;
+        }
+        .ch-tab.active {
+            background: #7fd8be;
+            color: #0b2530;
+            font-weight: bold;
+        }
+        .chapter-desc {
+            font-size: 0.88rem;
+            color: #ffd166;
+            background: rgba(0,0,0,0.24);
+            padding: 5px 10px;
+            border-radius: 8px;
+        }
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
+            overflow-y: auto;
+            padding: 2px;
+        }
+        .stage-btn {
+            font-family: 'Jua', sans-serif;
+            background: #1f5a6e;
+            color: #f2fbff;
+            border: 3px solid #08202a;
+            border-radius: 10px;
+            padding: 8px 5px;
+            font-size: 0.98rem;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #08202a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .stage-btn:hover:not(:disabled) {
+            background: #2b718a;
+        }
+        .stage-btn.current {
+            background: #ff7a59;
+            color: #fff;
+        }
+        .stage-btn.cleared {
+            background: #3a6b4c;
+            color: #e9fff0;
+        }
+        .stage-btn.cleared.current {
+            background: #ff7a59;
+        }
+        .stage-btn:disabled {
+            background: #0e303d;
+            color: #5f8794;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .stage-btn .sub {
+            font-size: 0.7rem;
+            opacity: 0.85;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+        .hint-bar {
+            font-size: 0.84rem;
+            color: #a9d3df;
+            text-align: center;
+        }
+        /* 모바일 터치 컨트롤 */
+        .mobile-controls {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 2px 0;
+            gap: 12px;
+        }
+        .touch-group {
+            display: flex;
+            gap: 10px;
+        }
+        .touch-btn {
+            width: 66px;
+            height: 54px;
+            border-radius: 14px;
+            background: rgba(23, 70, 90, 0.94);
+            border: 3px solid #08202a;
+            box-shadow: 0 4px 0 #08202a;
+            color: #f2fbff;
+            font-family: 'Jua', sans-serif;
+            font-size: 1.45rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.06s, background 0.06s;
+        }
+        .touch-btn:active, .touch-btn.active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #08202a;
+            background: #1f8a8a;
+        }
+        .touch-jump {
+            width: 96px;
+            background: #1f8a8a;
+            font-size: 1.18rem;
+        }
+        @media (min-width: 900px) and (pointer: fine) {
+            .mobile-controls { opacity: 0.42; }
+            .mobile-controls:hover { opacity: 1; }
+        }
+        /* 메뉴 목록은 손가락으로 넘길 수 있게 */
+        .stage-grid, .stage-grid *, .lb-list, .lb-list *, .chapter-tabs, .chapter-tabs * { touch-action: pan-y; }
+        @media (min-width: 900px) and (pointer: fine) { .mobile-controls { display: none; } }
+        @media (max-width: 640px) {
+            .game-wrapper { padding: 8px 8px; }
+            .hud { padding: 6px 8px; gap: 6px; border-radius: 12px; }
+            .hud-left { gap: 5px; }
+            .brand-title { font-size: 1.05rem; }
+            .badge { font-size: 0.78rem; padding: 2px 7px; }
+            .btn { font-size: 0.8rem; padding: 4px 8px; }
+            .hint-bar { display: none; }
+            /* 작은 게임 화면 안에서 잘리지 않게 메뉴를 전체 화면으로 */
+            .overlay { position: fixed; z-index: 40; }
+            .modal-box { max-height: 90%; }
+            .chapter-tabs { grid-template-columns: repeat(4, 1fr); }
+            .stage-grid { grid-template-columns: repeat(2, 1fr); }
+            .btn-large { font-size: 1.15rem; padding: 10px 22px; }
+            .lb-row { grid-template-columns: 30px 1.2fr .9fr .7fr .7fr 44px; font-size: .76rem; padding: 6px; }
+            .touch-btn { width: 74px; height: 64px; }
+            .touch-jump { width: 112px; }
+        }
+        @media (max-height: 520px) and (orientation: landscape) {
+            body { overflow: hidden; }
+            .game-wrapper { max-width: none; width: auto; padding: 0; gap: 0; }
+            .hud { flex-wrap: nowrap; height: 32px; padding: 0 6px; border-width: 0 0 2px; border-radius: 0; box-shadow: none; width: 100vw; }
+            .hud-left { flex-wrap: nowrap; overflow: hidden; }
+            .brand-title { font-size: .92rem; white-space: nowrap; }
+            .badge { font-size: .68rem; padding: 1px 6px; border-width: 1px; white-space: nowrap; }
+            .hud-buttons { flex-wrap: nowrap; }
+            .btn { font-size: .7rem; padding: 2px 6px; border-width: 2px; white-space: nowrap; box-shadow: none; }
+            .btn-large { font-size: 1.05rem; padding: 8px 20px; }
+            .canvas-container { height: calc(100vh - 32px); height: calc(100dvh - 32px); width: auto; border: 0; border-radius: 0; box-shadow: none; }
+            .overlay { position: fixed; z-index: 40; padding: 8px; }
+            .overlay p { margin-bottom: 10px; }
+            .hint-bar { display: none; }
+            .mobile-controls { position: fixed; left: 0; right: 0; bottom: 10px; padding: 0 26px; z-index: 10; opacity: .72; pointer-events: none; }
+            .mobile-controls .touch-btn { pointer-events: auto; }
+        }
+        .overlay p { word-break: keep-all; }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <!-- 상단 HUD -->
+        <div class="hud">
+            <div class="hud-left">
+                <span class="brand-title">믿지 마 점프</span>
+                <div class="badge" id="stageBadge">1 / 200</div>
+                <div class="badge badge-chapter" id="chapterBadge">Ch.1 붕괴와 배신</div>
+                <div class="badge badge-death" id="deathBadge">실패: 0</div>
+                <div class="badge" id="timerBadge">⏱ 00:00</div>
+            </div>
+            <div class="hud-buttons">
+                <button class="btn" id="leaderboardBtn" title="리더보드">🏆 리더보드</button>
+                <button class="btn" id="stageSelectBtn" title="M 또는 Esc">📋 스테이지</button>
+                <button class="btn" id="restartBtn" title="R 키">↻ 다시(R)</button>
+                <button class="btn" id="muteBtn">🔊 소리</button>
+            </div>
+        </div>
+
+        <!-- 게임 캔버스 -->
+        <div class="canvas-container">
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- 시작 오버레이 -->
+            <div class="overlay" id="startOverlay">
+                <h1>믿지 마 점프</h1>
+                <p>겁 많은 병아리를 둥지까지 데려다주세요. 총 200개 스테이지!<br>바닥도, 발판도, 둥지도 믿지 마세요. 🐥</p>
+                <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+                    <button class="btn btn-accent btn-large" id="startBtn">출발하기</button>
+                    <button class="btn btn-large" id="startSelectBtn">스테이지 선택</button>
+                </div>
+            </div>
+
+            <!-- 스테이지 선택 모달 (1~200) -->
+            <div class="overlay hidden" id="stageModal">
+                <div class="modal-box">
+                    <div class="modal-header">
+                        <h2 class="modal-title">스테이지 선택 (1 ~ 200)</h2>
+                        <div class="modal-actions">
+                            <div class="practice-wrap">
+                                <div class="practice-notice" id="practiceNotice">⚠️ 연습 모드 사용 시 초기화 전까지 리더보드 등록 불가</div>
+                                <label class="toggle-label">
+                                    <input type="checkbox" id="unlockAllToggle">
+                                    전체 해금 (연습 모드)
+                                </label>
+                            </div>
+                            <button class="btn btn-danger" id="resetSaveBtn">초기화</button>
+                            <button class="btn" id="closeModalBtn">✕ 닫기</button>
+                        </div>
+                    </div>
+                    <div class="chapter-tabs" id="chapterTabs"></div>
+                    <div class="chapter-desc" id="chapterDesc"></div>
+                    <div class="stage-grid" id="stageGrid"></div>
+                </div>
+            </div>
+
+            <!-- 리더보드 모달 -->
+            <div class="overlay hidden" id="leaderboardModal">
+                <div class="modal-box">
+                    <div class="modal-header">
+                        <h2 class="modal-title">🏆 믿지 마 점프 리더보드</h2>
+                        <div class="modal-actions">
+                            <button class="btn" id="closeLeaderboardBtn">✕ 닫기</button>
+                        </div>
+                    </div>
+                    <div id="lbRegisterArea"></div>
+                    <div class="lb-msg" id="lbMsg"></div>
+                    <div class="lb-row header">
+                        <div>순위</div>
+                        <div class="lb-name">닉네임</div>
+                        <div>클리어</div>
+                        <div>실패</div>
+                        <div>시간</div>
+                        <div>랭크</div>
+                    </div>
+                    <div class="lb-list" id="lbList"></div>
+                </div>
+            </div>
+
+            <!-- 최종 클리어 오버레이 -->
+            <div class="overlay hidden" id="winOverlay">
+                <h1>👑 200개 둥지 모두 도착! 👑</h1>
+                <div class="rank-badge" id="winRank">RANK S</div>
+                <p id="winStats">200개의 함정을 모두 뚫고 탈출했습니다!</p>
+                <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+                    <button class="btn btn-accent btn-large" id="winLeaderboardBtn">🏆 리더보드 등록</button>
+                    <button class="btn btn-large" id="playAgainBtn">1단계부터 다시 도전</button>
+                    <button class="btn btn-large" id="winSelectBtn">스테이지 선택</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 조작 힌트 -->
+        <div class="hint-bar">
+            이동: ←/→ 또는 A/D &nbsp;|&nbsp; 점프: 스페이스/W/↑ (가변 점프) &nbsp;|&nbsp; 재시작: R &nbsp;|&nbsp; 스테이지: M/Esc
+        </div>
+
+        <!-- 모바일 터치 컨트롤 -->
+        <div class="mobile-controls">
+            <div class="touch-group">
+                <button class="touch-btn" id="touchLeft" aria-label="왼쪽">◀</button>
+                <button class="touch-btn" id="touchRight" aria-label="오른쪽">▶</button>
+            </div>
+            <div class="touch-group">
+                <button class="touch-btn" id="touchRestart" aria-label="재시작" style="width:54px;font-size:1.15rem;">↻</button>
+                <button class="touch-btn touch-jump" id="touchJump" aria-label="점프">점프</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. Web Audio API 레트로 8비트 효과음
+           ========================================================= */
+        class SoundFX {
+            constructor() { this.ctx = null; this.muted = false; }
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            play(type) {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                if (type === 'jump') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(540, now + 0.09);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                    osc.start(now); osc.stop(now + 0.1);
+                } else if (type === 'bounce') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(260, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.start(now); osc.stop(now + 0.16);
+                } else if (type === 'die') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.exponentialRampToValueAtTime(42, now + 0.23);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'troll') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.12);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                    osc.start(now); osc.stop(now + 0.13);
+                } else if (type === 'key') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(990, now + 0.06);
+                    gain.gain.setValueAtTime(0.11, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.start(now); osc.stop(now + 0.18);
+                } else if (type === 'portal') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(920, now + 0.14);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.start(now); osc.stop(now + 0.15);
+                } else if (type === 'clear') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.type = 'square';
+                        o.frequency.setValueAtTime(f, now + i * 0.06);
+                        g.gain.setValueAtTime(0.07, now + i * 0.06);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.16);
+                        o.connect(g); g.connect(this.ctx.destination);
+                        o.start(now + i * 0.06); o.stop(now + i * 0.06 + 0.16);
+                    });
+                }
+            }
+        }
+        const sfx = new SoundFX();
+
+        /* =========================================================
+           2. 20개 챕터 컬러 팔레트 및 설명 (총 200스테이지)
+           ========================================================= */
+        const CHAPTERS = [
+            { id: 1, name: 'Ch.1 붕괴와 배신', desc: '1단계부터 고속 붕괴 바닥 + 갑툭튀 가시 + 도망가는 둥지 복합 트롤', bgTop: '#d1ecfa', bgBot: '#94cae6', plat: '#2c5e3e', platHi: '#40b56b', accent: '#ff7a59', spike: '#1a313d', door: '#ffd23f' },
+            { id: 2, name: 'Ch.2 움직이는 심연', desc: '접근하면 벌어지고 따라오는 구덩이와 극도로 좁은 발판', bgTop: '#d1faec', bgBot: '#94e6ca', plat: '#2c555e', platHi: '#40a2b5', accent: '#ff7a59', spike: '#1a3d31', door: '#ffd23f' },
+            { id: 3, name: 'Ch.3 가시밭', desc: '근접 갑툭튀 가시, 고속 발사 가시, 천장 낙하 가시의 연쇄', bgTop: '#fad1e2', bgBot: '#e694b6', plat: '#4d2c5e', platHi: '#8e40b5', accent: '#ff7a59', spike: '#3d1a28', door: '#ffd23f' },
+            { id: 4, name: 'Ch.4 압착 천장', desc: '예고 없이 고속 낙하하는 압사 천장과 좁은 안전지대', bgTop: '#f0fad1', bgBot: '#d1e694', plat: '#2c5e30', platHi: '#40b549', accent: '#ff7a59', spike: '#343d1a', door: '#ffd23f' },
+            { id: 5, name: 'Ch.5 톱날 공장', desc: '고속 왕복·돌진 톱날과 무너지는 발판 위의 연쇄 점프', bgTop: '#dbd1fa', bgBot: '#a894e6', plat: '#2c345e', platHi: '#4053b5', accent: '#ff7a59', spike: '#231a3d', door: '#ffd23f' },
+            { id: 6, name: 'Ch.6 트롤 스프링', desc: '천장 가시로 튕겨 올리는 함정 스프링과 정밀 공중 제어', bgTop: '#fad1d8', bgBot: '#e694a1', plat: '#5e2c49', platHi: '#b54084', accent: '#ff7a59', spike: '#3d1a20', door: '#ffd23f' },
+            { id: 7, name: 'Ch.7 빙판과 컨베이어', desc: '극심한 미끄러짐 + 고속 역주행 컨베이어 벨트 + 좁은 가시 틈새', bgTop: '#d1f0fa', bgBot: '#94d1e6', plat: '#2c415e', platHi: '#4071b5', accent: '#ff7a59', spike: '#1a343d', door: '#ffd23f' },
+            { id: 8, name: 'Ch.8 좌우 반전', desc: '특정 구간 진입 시 갑자기 좌우 조작이 뒤집히는 멘탈 붕괴 존', bgTop: '#f0d1fa', bgBot: '#d194e6', plat: '#412c5e', platHi: '#7140b5', accent: '#ff7a59', spike: '#341a3d', door: '#ffd23f' },
+            { id: 9, name: 'Ch.9 중력 붕괴', desc: '급격히 뒤집히는 중력과 천장 가시·함정 바닥 회피', bgTop: '#d1faf7', bgBot: '#94e6df', plat: '#2c575e', platHi: '#40a5b5', accent: '#ff7a59', spike: '#1a3d3a', door: '#ffd23f' },
+            { id: 10, name: 'Ch.10 워프 미궁', desc: '가시 위로 보내는 함정 포털과 진짜 포털을 구분하는 고속 돌파', bgTop: '#d1d4fa', bgBot: '#949ae6', plat: '#342c5e', platHi: '#5340b5', accent: '#ff7a59', spike: '#1a1d3d', door: '#ffd23f' },
+            { id: 11, name: 'Ch.11 칠흑의 스포트라이트', desc: '캐릭터 주변 좁은 시야만 보이는 암흑 속 함정 지대', bgTop: '#283253', bgBot: '#11182c', plat: '#111222', platHi: '#373d81', accent: '#ff7a59', spike: '#ff6b81', door: '#ffd23f' },
+            { id: 12, name: 'Ch.12 점멸 타이머', desc: '빠른 주기로 사라졌다 나타나는 발판 위의 칼타이밍 점프', bgTop: '#d8fad1', bgBot: '#a1e694', plat: '#2c5e38', platHi: '#40b55d', accent: '#ff7a59', spike: '#203d1a', door: '#ffd23f' },
+            { id: 13, name: 'Ch.13 수상한 열쇠', desc: '열쇠를 먹는 순간 바닥 붕괴·가시 돌출·둥지 도주 발동!', bgTop: '#faf4d1', bgBot: '#e6db94', plat: '#415e2c', platHi: '#71b540', accent: '#ff7a59', spike: '#3d381a', door: '#ffd23f' },
+            { id: 14, name: 'Ch.14 쫓아오는 가시 벽', desc: '뒤에서 고속으로 밀려오는 가시 벽을 피해 멈추지 않고 주파', bgTop: '#fad1df', bgBot: '#e694af', plat: '#5e2c34', platHi: '#b54053', accent: '#ff7a59', spike: '#3d1a26', door: '#ffd23f' },
+            { id: 15, name: 'Ch.15 환영과 거짓', desc: '통과되는 가짜 바닥, 안전한 가짜 가시, 투명 벽의 심리전', bgTop: '#d1f7fa', bgBot: '#94dfe6', plat: '#2c5e51', platHi: '#40b598', accent: '#ff7a59', spike: '#1a3a3d', door: '#ffd23f' },
+            { id: 16, name: 'Ch.16 돌풍의 계곡', desc: '주기적으로 강하게 부는 순풍과 역풍 속에서의 정밀 착지', bgTop: '#d1e5fa', bgBot: '#94bde6', plat: '#2c4d5e', platHi: '#408eb5', accent: '#ff7a59', spike: '#1a2b3d', door: '#ffd23f' },
+            { id: 17, name: 'Ch.17 변형 미궁', desc: '숨겨진 스위치를 밟으면 지형이 통째로 바뀌는 변형 맵', bgTop: '#fad1f3', bgBot: '#e694d8', plat: '#5e2c5e', platHi: '#b540b5', accent: '#ff7a59', spike: '#3d1a37', door: '#ffd23f' },
+            { id: 18, name: 'Ch.18 섞어찌개 I', desc: '중력 반전 + 추격 가시 벽 + 붕괴 바닥 + 톱날 동시 조합', bgTop: '#e2d1fa', bgBot: '#b694e6', plat: '#382c5e', platHi: '#5d40b5', accent: '#ff7a59', spike: '#281a3d', door: '#ffd23f' },
+            { id: 19, name: 'Ch.19 섞어찌개 II', desc: '암흑 + 좌우 반전 + 점멸 발판 + 수상한 열쇠 동시 조합', bgTop: '#532853', bgBot: '#2c112c', plat: '#1f1122', platHi: '#743781', accent: '#ff7a59', spike: '#ff6b81', door: '#ffd23f' },
+            { id: 20, name: 'Ch.20 마지막 귀갓길', desc: '모든 함정이 총출동하는 마지막 10개 & 200단계', bgTop: '#283653', bgBot: '#111a2c', plat: '#111b22', platHi: '#376281', accent: '#ff7a59', spike: '#ff6b81', door: '#ffd23f' }
+        ];
+
+        const TAUNTS = [
+            'ㅋㅋ 거길 믿었어?', '또 속았네 🐣', '바닥을 의심해!', '아깝지도 않다~',
+            '멘탈 챙겨!', '그건 함정이었지롱', '손가락 꼬였나?', '다시! 다시! 다시!', '병아리 살려! 🐥'
+        ];
+        function getStageTitle(stageNum) {
+            if (stageNum === 1) return '첫걸음부터 의심하기';
+            if (stageNum === 200) return '마지막 둥지';
+            return LAYOUT_NAMES[layoutOf(stageNum)];
+        }
+
+        /* =========================================================
+           3. 캔버스 & 물리 상수
+           ========================================================= */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const LOGICAL_W = 960;
+        const LOGICAL_H = 540;
+
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const PHYSICS = {
+            gravity: 1650,
+            maxFall: 820,
+            moveAccel: 2900,
+            moveFriction: 2500,
+            iceAccel: 880,
+            iceFriction: 210,
+            maxSpeed: 315,
+            jumpForce: 625,
+            coyoteTime: 0.11,
+            jumpBufferTime: 0.12
+        };
+
+        /* =========================================================
+           4. 저장 데이터 (localStorage)
+           ========================================================= */
+        const SAVE_KEY = 'dont_trust_jump_save_v1';
+        const LEADERBOARD_KEY = 'dont_trust_jump_leaderboard_v1';
+        const DEFAULT_SAVE = { unlockedStage: 1, clearedStages: [], totalDeaths: 0, totalTime: 0, unlockAll: false, practiceModeUsed: false };
+        let saveData = { ...DEFAULT_SAVE, clearedStages: [] };
+
+        function loadSave() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    saveData = {
+                        ...DEFAULT_SAVE,
+                        ...p,
+                        clearedStages: Array.isArray(p.clearedStages) ? p.clearedStages : [],
+                        practiceModeUsed: !!(p.practiceModeUsed || p.unlockAll)
+                    };
+                }
+            } catch (e) {}
+        }
+        function writeSave() {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+        }
+        function loadLeaderboard() {
+            try {
+                const raw = localStorage.getItem(LEADERBOARD_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) { return []; }
+        }
+        function writeLeaderboard(list) {
+            try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+        loadSave();
+
+        /* =========================================================
+           5. 200단계 다중 아키타입 레벨 빌더 (10가지 지형 x 20개 챕터 x 신규 장애물)
+           ========================================================= */
+        function seededRand(seed) {
+            let s = (seed * 9301 + 49297) % 233280;
+            return () => {
+                s = (s * 9301 + 49297) % 233280;
+                return s / 233280;
+            };
+        }
+
+        // 추가 지형 20가지 (기존 10가지에 이어 10번부터). o에는 지형을 놓는 함수들이 들어 있음
+        const EXTRA_LAYOUTS = [
+            // 10 골짜기: 내려갔다 올라오기
+            ({ P, S, F, door, spawn, r, sb }) => {
+                spawn(38, 268); P(0, 300, 130, 260); P(170, 375, 95, 24); P(305, 450, 150, 110);
+                P(495, 380, 95, 24, { troll: 'crumble', timer: 0.3 }); P(630, 305, 100, 24); P(785, 380, 175, 180);
+                S(370, 450, 30, 26, { troll: 'popup', triggerX: 330 }); F(680, 305, 3, 21, 2.2 * sb, r() * 6); door(880, 380);
+            },
+            // 11 쌍둥이 탑: 높은 기둥 건너기
+            ({ P, C, L, lava, door, spawn, sb, S, r }) => {
+                spawn(36, 400); P(0, 440, 125, 120); P(195, 350, 70, 210); P(375, 270, 90, 290);
+                P(565, 340, 70, 220, { troll: 'crumble', timer: 0.4 }); P(730, 400, 230, 160);
+                S(790, 400, 30, 26, { troll: 'popup', triggerX: 745 }); S(405, 270, 28, 24, { troll: 'popup', triggerX: 372 }); C(925, 235, -1, 1.6, 300 * sb, 0.3); L(505, 0, 14, 540, { period: 2.5, offTime: 1.3, warnTime: 0.5, phase: r() * 2 }); lava(500, 18, 2); door(880, 400);
+            },
+            // 12 지하 통로: 낮은 천장
+            ({ P, S, W, L, door, spawn, sb, r }) => {
+                spawn(40, 400); P(0, 440, 960, 120); P(190, 0, 590, 305);
+                S(300, 440, 30, 26, { troll: 'popup', triggerX: 255 }); W(520, 420, 18, { minX: 400, maxX: 640, vx: 190 * sb });
+                L(705, 305, 14, 135, { period: 2.3, offTime: 1.2, warnTime: 0.5, phase: r() * 2 }); door(880, 440);
+            },
+            // 13 두 번 갈아타는 승강기
+            ({ P, F, C, door, spawn, sb, r }) => {
+                spawn(40, 420); P(0, 460, 165, 100); P(200, 420, 110, 24, { troll: 'moving', vy: -110, minY: 230, maxY: 425 });
+                P(345, 240, 130, 24); P(510, 240, 110, 24, { troll: 'moving', vy: 105 * sb, minY: 135, maxY: 350 });
+                P(660, 150, 300, 28); F(410, 240, 2, 24, 2 * sb, r() * 6); C(925, 118, -1, 2.4, 290 * sb, 0.6); door(870, 150);
+            },
+            // 14 언덕 넘기
+            ({ P, S, W, door, spawn, sb }) => {
+                spawn(36, 408); P(0, 440, 170, 120); P(170, 395, 120, 165); P(290, 345, 120, 215); P(410, 295, 150, 265);
+                P(560, 345, 120, 215); P(680, 395, 110, 165); P(790, 440, 170, 120);
+                S(330, 345, 30, 26, { troll: 'popup', triggerX: 285 }); W(480, 277, 18, { minX: 425, maxX: 545, vx: 130 * sb });
+                S(720, 395, 30, 26, { troll: 'jumpPopup' }); door(885, 440);
+            },
+            // 15 가운데 큰 벽 넘기
+            ({ P, S, L, door, spawn, sb, r }) => {
+                spawn(40, 408); P(0, 440, 960, 120); P(440, 215, 80, 225);
+                P(215, 355, 95, 22); P(320, 275, 85, 24, { troll: 'moving', vy: 85 * sb, minY: 235, maxY: 330 });
+                P(570, 310, 95, 22, { troll: 'crumble', timer: 0.35 });
+                S(590, 440, 30, 26, { troll: 'static' }); S(735, 440, 30, 26, { troll: 'popup', triggerX: 690 });
+                L(810, 0, 14, 440, { period: 2.4, offTime: 1.2, warnTime: 0.5, phase: r() * 2 }); door(880, 440);
+            },
+            // 16 꼭대기에서 지그재그로 내려오기
+            ({ P, F, L, W, S, door, spawn, sb, r }) => {
+                spawn(36, 88); P(0, 120, 190, 22); P(0, 230, 690, 22); P(270, 342, 690, 22); P(0, 455, 960, 105);
+                L(460, 0, 14, 230, { period: 2.3, offTime: 1.15, warnTime: 0.5, phase: r() * 2 });
+                W(500, 324, 17, { minX: 330, maxX: 640, vx: 180 * sb }); F(150, 400, 3, 20, 2 * sb, r() * 6);
+                S(520, 455, 30, 26, { troll: 'popup', triggerX: 470 }); door(880, 455);
+            },
+            // 17 지그재그로 올라가기
+            ({ P, S, W, F, door, spawn, sb, r }) => {
+                spawn(40, 428); P(0, 460, 960, 100); P(850, 372, 110, 22); P(200, 290, 610, 22); P(30, 208, 130, 22); P(215, 128, 745, 22);
+                S(430, 460, 30, 26, { troll: 'popup', triggerX: 385 }); W(500, 272, 17, { minX: 280, maxX: 720, vx: -170 * sb });
+                F(560, 128, 2, 24, 2.1 * sb, r() * 6); door(880, 128);
+            },
+            // 18 움직이는 섬 다섯 개
+            ({ P, F, lava, door, spawn, sb, r }) => {
+                spawn(36, 360); P(0, 395, 125, 165);
+                P(160, 385, 92, 22, { troll: 'moving', vx: 90 * sb, minX: 145, maxX: 215 });
+                P(330, 350, 92, 22, { troll: 'moving', vy: 85 * sb, minY: 290, maxY: 400 });
+                P(480, 365, 92, 22, { troll: 'moving', vx: -100 * sb, minX: 450, maxX: 540 });
+                P(660, 340, 92, 22, { troll: 'moving', vy: -95 * sb, minY: 285, maxY: 400 });
+                P(820, 390, 140, 170); F(610, 250, 3, 20, 2 * sb, r() * 6); lava(495, 22, 2.1); door(885, 390);
+            },
+            // 19 점프대 릴레이
+            ({ P, pad, S, L, door, spawn, r }) => {
+                spawn(36, 408); P(0, 440, 145, 120); P(190, 470, 80, 90); pad(204, 470, 690); P(330, 300, 120, 24);
+                P(500, 470, 80, 90); pad(514, 470, 720); P(640, 265, 110, 24); P(800, 440, 160, 120);
+                S(395, 300, 28, 24, { troll: 'popup', triggerX: 350 }); L(780, 0, 14, 540, { period: 2.4, offTime: 1.25, warnTime: 0.5, phase: r() * 2 }); door(885, 440);
+            },
+            // 20 두 번 도망가는 둥지
+            ({ P, S, F, door, spawn, sb, r }) => {
+                spawn(40, 408); P(0, 0, 960, 24); P(0, 440, 960, 120); P(400, 350, 130, 22);
+                S(250, 440, 30, 26, { troll: 'popup', triggerX: 205 }); S(640, 440, 30, 26, { troll: 'jumpPopup' }); F(465, 350, 2, 23, 2 * sb, r() * 6);
+                door(530, 440, { troll: 'teleport', moves: [{ dist: 85, targetX: 865 }, { dist: 95, targetX: 300 }] });
+            },
+            // 21 가짜 둥지 셋
+            ({ P, W, L, fake, door, spawn, sb, r }) => {
+                spawn(36, 408); P(0, 0, 960, 24); P(0, 440, 420, 120); P(420, 440, 100, 120, { troll: 'crumble', timer: 0.25 }); P(520, 440, 440, 120);
+                fake(225, 440); fake(590, 440); fake(735, 440); W(330, 420, 17, { minX: 300, maxX: 400, vx: 110 * sb });
+                L(680, 24, 14, 416, { period: 2.6, offTime: 1.5, warnTime: 0.5, phase: r() * 2 }); door(885, 440);
+            },
+            // 22 깜빡이 다리
+            ({ P, lava, C, door, spawn, sb, r }) => {
+                spawn(36, 368); P(0, 400, 135, 160); const h = r();
+                for (let i = 0; i < 5; i++) if (i !== 2) P(170 + i * 128, 395 - (i % 2) * 30, 95, 22, { troll: 'blink', blinkPeriod: 1.9, blinkPhase: h + i * 0.62 });
+                P(426, 395, 100, 22); P(820, 400, 140, 160); C(925, 300, -1, 2.3, 300 * sb, 0.4); lava(500, 16, 2); door(885, 400);
+            },
+            // 23 레이저 복도
+            ({ P, L, S, door, spawn, r }) => {
+                spawn(36, 408); P(0, 0, 960, 24); P(0, 440, 270, 120); P(345, 440, 250, 120); P(670, 440, 290, 120); const a = r() * 2;
+                [200, 390, 545, 730].forEach((x, i) => L(x, 24, 14, 416, { period: 2.4, offTime: 1.3, warnTime: 0.45, phase: a + i * 0.6 }));
+                S(465, 440, 30, 26, { troll: 'popup', triggerX: 420 }); door(885, 440);
+            },
+            // 24 참호: 담 사이로 포탄 피하기
+            ({ P, C, S, door, spawn, sb }) => {
+                spawn(36, 408); P(0, 440, 960, 120); P(215, 375, 40, 65); P(430, 355, 40, 85); P(640, 375, 40, 65);
+                C(925, 325, -1, 1.9, 330 * sb, 0.2); C(925, 270, -1, 2.5, 270 * sb, 0.8);
+                S(320, 440, 30, 26, { troll: 'popup', triggerX: 275 }); S(545, 440, 30, 26, { troll: 'popup', triggerX: 500 }); door(870, 440);
+            },
+            // 25 열쇠 가지러 갔다가 되돌아오기
+            ({ P, S, W, L, key, door, spawn, sb, r }) => {
+                spawn(150, 408); P(0, 440, 960, 120); P(420, 355, 110, 22); P(600, 275, 110, 22, { troll: 'crumble', timer: 0.6 }); P(785, 205, 175, 22);
+                key(880, 155); L(560, 0, 14, 440, { period: 2.4, offTime: 1.25, warnTime: 0.5, phase: r() * 2 });
+                S(330, 440, 30, 26, { troll: 'popup', triggerX: 9999 }); W(905, 420, 19, { troll: 'dash', vx: -330 * sb, triggerX: 9999 }); door(45, 440, { locked: true });
+            },
+            // 26 톱날 두 줄
+            ({ P, W, F, door, spawn, sb, r }) => {
+                spawn(36, 408); P(0, 0, 960, 24); P(0, 440, 960, 120); P(225, 345, 130, 22); P(430, 285, 110, 22); P(620, 345, 130, 22);
+                W(300, 420, 20, { minX: 200, maxX: 470, vx: 200 * sb }); W(650, 420, 20, { minX: 510, maxX: 800, vx: -215 * sb });
+                F(485, 285, 2, 24, 2.2 * sb, r() * 6); door(885, 440);
+            },
+            // 27 무너지는 긴 다리
+            ({ P, F, W, door, spawn, sb, r }) => {
+                spawn(36, 368); P(0, 400, 130, 160);
+                for (let i = 0; i < 7; i++) P(130 + i * 98, 400 - (i % 3 === 1 ? 26 : 0), 96, 24, { troll: 'crumble', timer: 0.42 - i * 0.02 });
+                P(816, 400, 144, 160); F(430, 290, 3, 21, 2.2 * sb, r() * 6); W(690, 330, 17, { minX: 620, maxX: 770, vx: 120 * sb }); door(885, 400);
+            },
+            // 28 빨강 파랑 계단
+            ({ P, C, S, door, spawn, sb }) => {
+                spawn(36, 428); P(0, 460, 140, 100);
+                P(185, 405, 100, 24, { troll: 'jumpToggle', toggleGroup: 2 }); P(330, 345, 100, 24, { troll: 'jumpToggle', toggleGroup: 1 });
+                P(475, 285, 100, 24, { troll: 'jumpToggle', toggleGroup: 2 }); P(620, 225, 100, 24, { troll: 'jumpToggle', toggleGroup: 1 });
+                P(765, 165, 195, 24); C(925, 133, -1, 2.6, 280 * sb, 0.7); S(800, 165, 28, 24, { troll: 'popup', triggerX: 775 }); door(885, 165);
+            },
+            // 29 압착 골목: 연달아 떨어지는 천장
+            ({ P, S, door, spawn }) => {
+                spawn(36, 408); P(0, 0, 960, 24); P(0, 440, 960, 120);
+                P(205, 24, 85, 80, { troll: 'fallingCeiling', triggerX: 165, deadly: true }); P(425, 24, 85, 80, { troll: 'fallingCeiling', triggerX: 395, deadly: true });
+                P(660, 24, 85, 80, { troll: 'fallingCeiling', triggerX: 610, deadly: true });
+                S(350, 440, 30, 26, { troll: 'popup', triggerX: 300 }); S(585, 440, 30, 26, { troll: 'jumpPopup' }); door(885, 440);
+            }
+        ];
+        const LAYOUT_NAMES = [
+            '믿으면 안 되는 길', '승강기 계단', '거꾸로 가는 길', '위층으로 한 바퀴', '징검다리 협곡', '열쇠 먼저!', '빨강 파랑 박자', '레이저 내리막', '포탄 소나기', '사라지는 둥지',
+            '골짜기 건너기', '높은 기둥 셋', '낮은 천장 통로', '승강기 갈아타기', '언덕 넘기', '큰 벽 넘기', '지그재그 내리막', '지그재그 오르막', '떠다니는 섬', '점프대 릴레이',
+            '두 번 도망가는 둥지', '가짜 둥지 셋', '깜빡이 다리', '레이저 복도', '포탄 참호', '갔다가 되돌아오기', '톱날 두 줄', '무너지는 긴 다리', '빨강 파랑 계단', '압착 골목'
+        ];
+        // 뒤에서 벽이 쫓아와도 되는, 한 방향으로만 가는 지형
+        const ONE_WAY = new Set([0, 1, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 18, 19, 21, 22, 23, 24, 26, 27, 28, 29]);
+        // 30개 단위로 순서를 섞어서 같은 지형이 가까이 붙지 않게 함
+        function layoutOf(stageNum) {
+            const i = (stageNum - 1) % 30, b = Math.floor((stageNum - 1) / 30);
+            return (i * [7, 23, 13, 17, 7, 23, 13][b] + [0, 8, 12, 14, 0, 8, 12][b]) % 30;
+        }
+        // 스테이지별 배치 번호. 자동 시험에서 실제로 깨지는 것을 확인한 값
+        const VARIANTS = {"24":1,"31":1,"37":2,"45":1,"60":1,"69":3,"97":1,"120":1,"131":1,"136":4,"140":1,"142":3,"174":11};
+        let variantOverride = null;
+        function buildLevel(stageNum) {
+            const idx = stageNum - 1;
+            const chIdx = Math.floor(idx / 10); // 0..19
+            const sub = idx % 10; // 0..9 (10가지 서로 다른 지형 아키타입)
+            const theme = CHAPTERS[chIdx];
+            const title = getStageTitle(stageNum);
+            const rng = seededRand(stageNum * 137 + chIdx * 31 + (variantOverride ?? (VARIANTS[stageNum] || 0)) * 1009);
+
+            const lv = {
+                stageNum, chIdx, sub, theme, title,
+                spawn: { x: 42, y: 392 },
+                door: { x: 870, y: 374, w: 46, h: 66, troll: null, moves: [], moveIdx: 0, speed: 780, locked: false },
+                fakeDoors: [],
+                platforms: [],
+                spikes: [],
+                saws: [],
+                bouncePads: [],
+                gravityZones: [],
+                invertZones: [],
+                iceZones: [],
+                conveyors: [],
+                portals: [],
+                keys: [],
+                switches: [],
+                lasers: [],       // 신규: 주기적 레이저 빔
+                firebars: [],     // 신규: 회전 화염봉
+                cannons: [],      // 신규: 대포
+                projectiles: [],  // 신규: 대포 포탄
+                risingLava: null, // 신규: 출렁이는 용암
+                wind: null,
+                darkness: false,
+                chasingWall: null,
+                bossMessage: '',
+                bossPhase: 0
+            };
+
+            const addPlat = (x, y, w, h, opts = {}) => {
+                lv.platforms.push({
+                    x, y, w, h,
+                    troll: opts.troll || null, // collapse, crumble, fallingCeiling, shift, invisible, fake, blink, moving, jumpToggle
+                    triggerX: opts.triggerX ?? (x - 28),
+                    triggerDir: opts.triggerDir || 'right',
+                    landY: opts.landY || 440,
+                    state: 'idle',
+                    vy: opts.vy || 0, vx: opts.vx || 0,
+                    minX: opts.minX ?? x, maxX: opts.maxX ?? x,
+                    minY: opts.minY ?? y, maxY: opts.maxY ?? y,
+                    shiftDx: opts.shiftDx || 0,
+                    deadly: !!opts.deadly,
+                    timer: opts.timer || 0.17,
+                    blinkPeriod: opts.blinkPeriod || 1.35,
+                    blinkPhase: opts.blinkPhase || 0,
+                    toggleGroup: opts.toggleGroup || 0, // 1: 빨강, 2: 파랑
+                    revealed: opts.troll !== 'invisible',
+                    alpha: 1,
+                    solid: opts.solid !== undefined ? opts.solid : true,
+                    morphGroup: opts.morphGroup || 0
+                });
+            };
+            const addSpike = (x, y, w = 30, h = 26, opts = {}) => {
+                lv.spikes.push({
+                    x, y, w, h,
+                    dir: opts.dir || 'up',
+                    troll: opts.troll || 'static', // static, popup, jumpPopup, falling, shoot, fake
+                    triggerX: opts.triggerX ?? (x - 65),
+                    triggerDir: opts.triggerDir || 'right',
+                    triggered: opts.troll === undefined || opts.troll === 'static' || opts.troll === 'fake',
+                    riseY: opts.riseY ?? (opts.dir === 'down' ? y : y - h),
+                    vx: opts.vx || 0,
+                    vy: 0,
+                    fake: opts.troll === 'fake'
+                });
+            };
+            const addSaw = (x, y, r = 19, opts = {}) => {
+                lv.saws.push({
+                    x, y, r,
+                    troll: opts.troll || 'patrol', // patrol, dash
+                    minX: opts.minX ?? (x - 85), maxX: opts.maxX ?? (x + 85),
+                    vx: opts.vx ?? 220, vy: opts.vy ?? 0,
+                    triggerX: opts.triggerX ?? (x - 210),
+                    triggerDir: opts.triggerDir || 'right',
+                    triggered: opts.troll !== 'dash',
+                    angle: 0
+                });
+            };
+            const addLaser = (x, y, w, h, opts = {}) => {
+                lv.lasers.push({
+                    x, y, w, h,
+                    period: opts.period || 2.4,
+                    offTime: opts.offTime || 1.1,
+                    warnTime: opts.warnTime || 0.55,
+                    phase: opts.phase || 0
+                });
+            };
+            const addFirebar = (cx, cy, count = 4, spacing = 22, speed = 2.4, phase = 0) => {
+                lv.firebars.push({ cx, cy, count, spacing, speed, angle: phase, r: 9 });
+            };
+            const addCannon = (x, y, dir = -1, interval = 1.9, speed = 340, phase = 0) => {
+                lv.cannons.push({ x, y, w: 30, h: 30, dir, interval, speed, timer: interval * (0.4 + phase * 0.5) });
+            };
+            const addCeiling = (h = 24) => addPlat(0, 0, 960, h);
+
+            // ---------------------------------------------------------
+            // A. 200단계 최종 보스 전용 레이아웃
+            // ---------------------------------------------------------
+            if (stageNum === 200) {
+                addCeiling(24);
+                lv.wind = { force: 165, period: 2.5 };
+                addPlat(0, 440, 165, 120);
+                addPlat(165, 440, 110, 120, { troll: 'collapse', triggerX: 145 });
+                addPlat(275, 440, 220, 120);
+                addPlat(495, 440, 110, 120, { troll: 'crumble', timer: 0.15 });
+                addPlat(605, 440, 355, 120);
+                addPlat(360, 345, 120, 24);
+                addSpike(355, 440, 30, 26, { troll: 'popup', triggerX: 305 });
+                addLaser(545, 24, 14, 416, { period: 2.2, offTime: 1.0, warnTime: 0.5 });
+                addFirebar(725, 360, 4, 22, 2.6, 0);
+                addSaw(875, 420, 20, { troll: 'dash', vx: -420, triggerX: 480 });
+                lv.door = { x: 870, y: 374, w: 46, h: 66, troll: 'boss200', moves: [], moveIdx: 0, locked: false };
+                return lv;
+            }
+
+            // ---------------------------------------------------------
+            // B. 아키타입 결정 (챕터마다 시작 아키타입을 회전시켜 겹침 제거)
+            // ---------------------------------------------------------
+            const arch = layoutOf(stageNum);
+            const speedBoost = 1 + Math.min(0.42, (chIdx * 0.018) + (sub * 0.012));
+
+            // 1) 아키타입별 기본 지형(발판, 스폰, 문) 구축 — 100% 클리어 가능한 물리 간격 보장
+            if (arch === 0) {
+                // [0] 고전 복합 트롤 평지 + 가변 구덩이/레이저
+                addCeiling(24);
+                const g1 = 155 + Math.floor(rng() * 45);
+                const g2 = 435 + Math.floor(rng() * 55);
+                addPlat(0, 440, g1, 120);
+                addPlat(g1, 440, 115, 120, { troll: rng() < 0.5 ? 'collapse' : 'shift', triggerX: g1 - 24, shiftDx: 115 });
+                addPlat(g1 + 115, 440, g2 - (g1 + 115), 120);
+                addPlat(g2, 440, 115, 120, { troll: 'crumble', timer: Math.max(0.12, 0.2 - chIdx * 0.004) });
+                addPlat(g2 + 115, 440, 960 - (g2 + 115), 120);
+                addSpike(g1 + 145, 440, 30, 26, { troll: 'popup', triggerX: g1 + 95 });
+                addLaser(g2 + 55, 24, 14, 416, { period: 2.3, offTime: 1.1, warnTime: 0.5, phase: rng() });
+                if (chIdx % 2 === 0) {
+                    lv.door = { x: 640, y: 374, w: 46, h: 66, troll: 'flee', moves: [{ dist: 85, targetX: 875 }], moveIdx: 0, speed: 800, locked: false };
+                } else {
+                    lv.fakeDoors.push({ x: 635, y: 374, w: 46, h: 66 });
+                }
+            }
+            else if (arch === 1) {
+                // [1] 수직 계단 등반형 (좌하단 -> 우상단) + 엘리베이터 발판/대포/화염봉
+                lv.spawn = { x: 38, y: 410 };
+                addPlat(0, 460, 175, 100);
+                addPlat(215, 395, 125, 24, { troll: rng() < 0.5 ? 'crumble' : null, timer: 0.28 });
+                addPlat(385, 330, 130, 24);
+                addPlat(555, 320, 120, 24, { troll: 'moving', vx: 0, vy: 115, minY: 195, maxY: 355 });
+                addPlat(730, 185, 230, 28);
+                lv.door = { x: 870, y: 119, w: 46, h: 66, troll: null, moves: [], moveIdx: 0, locked: false };
+                addFirebar(450, 330, 3, 22, 2.2 * speedBoost, rng() * 3);
+                addCannon(925, 155, -1, Math.max(1.35, 2.1 - chIdx * 0.03), 330 * speedBoost, 0.2);
+                addSpike(785, 185, 30, 24, { troll: 'popup', triggerX: 735 });
+            }
+            else if (arch === 2) {
+                // [2] 역주행 맵 (오른쪽 스폰 -> 왼쪽 문!)
+                lv.spawn = { x: 880, y: 392 };
+                lv.door = { x: 48, y: 374, w: 46, h: 66, troll: null, moves: [], moveIdx: 0, locked: false };
+                addCeiling(24);
+                addPlat(790, 440, 170, 120);
+                addPlat(620, 410, 110, 24, { troll: 'moving', vx: 145, minX: 505, maxX: 675 });
+                addPlat(375, 440, 125, 120);
+                addPlat(225, 415, 105, 24, { troll: 'crumble', timer: 0.24 });
+                addPlat(0, 440, 175, 120);
+                addLaser(440, 24, 14, 416, { period: 2.1, offTime: 1.0, warnTime: 0.45, phase: 0.5 });
+                addCannon(14, 405, 1, 1.9, 340 * speedBoost, 0.4);
+                addSpike(125, 414, 30, 26, { troll: 'static' });
+            }
+            else if (arch === 3) {
+                // [3] 2층 복층 U자 왕복형 (1층 우측 이동 -> 스프링 점프 -> 2층 좌측 문)
+                lv.spawn = { x: 42, y: 405 };
+                lv.door = { x: 48, y: 154, w: 46, h: 66, troll: null, moves: [], moveIdx: 0, locked: false };
+                addPlat(0, 455, 960, 100);
+                addPlat(0, 220, 740, 24);
+                // 1층 함정
+                addSpike(260, 455, 30, 26, { troll: 'popup', triggerX: 210 });
+                addSaw(520, 435, 19, { troll: 'patrol', minX: 350, maxX: 700, vx: 230 * speedBoost });
+                // 우측 점프대 + 중간 발판 (1층 점프대 위쪽 공간을 비워 자연스럽게 점프)
+                addPlat(830, 345, 115, 22);
+                lv.bouncePads.push({ x: 755, y: 441, w: 52, h: 14, force: 700 });
+                lv.bouncePads.push({ x: 850, y: 331, w: 50, h: 14, force: 720 });
+                // 2층 함정
+                addFirebar(520, 220, 3, 22, -2.3 * speedBoost, 1.2);
+                addLaser(290, 0, 14, 220, { period: 2.2, offTime: 1.0, warnTime: 0.5 });
+                addSpike(155, 194, 30, 26, { troll: 'static' });
+            }
+            else if (arch === 4) {
+                // [4] 공중 징검다리 협곡 + 출렁이는 용암
+                lv.spawn = { x: 38, y: 340 };
+                addPlat(0, 390, 140, 160);
+                addPlat(180, 375, 100, 24, { troll: 'moving', vx: 135 * speedBoost, minX: 150, maxX: 275 });
+                addPlat(365, 330, 105, 24, { troll: 'crumble', timer: 0.28 });
+                addPlat(520, 365, 105, 24, { troll: 'moving', vy: 120 * speedBoost, minY: 260, maxY: 410 });
+                addPlat(680, 330, 100, 24);
+                addPlat(820, 370, 140, 180);
+                lv.door = { x: 875, y: 304, w: 46, h: 66, troll: null, moves: [], moveIdx: 0, locked: false };
+                lv.risingLava = { baseY: 492, amp: 28, speed: 2.1 * speedBoost };
+                addFirebar(730, 330, 3, 21, 2.3 * speedBoost, 0);
+                addLaser(415, 0, 14, 540, { period: 2.5, offTime: 1.2, warnTime: 0.55 });
+            }
+            else if (arch === 5) {
+                // [5] 중앙 스폰 + 열쇠 좌측 획득 -> 우측 문 돌파형
+                lv.spawn = { x: 465, y: 392 };
+                addPlat(0, 440, 960, 120);
+                addPlat(130, 355, 120, 24);
+                addPlat(670, 355, 120, 24);
+                lv.door = { x: 875, y: 374, w: 46, h: 66, troll: null, moves: [], moveIdx: 0, locked: true };
+                lv.keys.push({ x: 175, y: 310, w: 26, h: 26, collected: false });
+                addLaser(330, 0, 14, 440, { period: 2.2, offTime: 1.0, warnTime: 0.5, phase: 0 });
+                addLaser(605, 0, 14, 440, { period: 2.2, offTime: 1.0, warnTime: 0.5, phase: 1.1 });
+                addSpike(720, 440, 30, 26, { troll: 'popup', triggerX: 9999 });
+                addSaw(835, 420, 19, { troll: 'dash', vx: -390, triggerX: 9999 });
+            }
+            else if (arch === 6) {
+                // [6] 점프 연동 빨강/파랑 토글 블록 리듬 코스! (첫 점프 시 첫 발판이 바로 실체화되도록 배치)
+                lv.spawn = { x: 38, y: 392 };
+                addPlat(0, 440, 145, 120);
+                addPlat(195, 405, 105, 24, { troll: 'jumpToggle', toggleGroup: 2 }); // 1번 점프 후 실체
+                addPlat(350, 365, 105, 24, { troll: 'jumpToggle', toggleGroup: 1 }); // 2번 점프 후 실체
+                addPlat(505, 395, 105, 24, { troll: 'jumpToggle', toggleGroup: 2 }); // 3번 점프 후 실체
+                addPlat(660, 360, 105, 24, { troll: 'jumpToggle', toggleGroup: 1 }); // 4번 점프 후 실체
+                addPlat(810, 440, 150, 120);
+                lv.door = { x: 875, y: 374, w: 46, h: 66, troll: null, moves: [], moveIdx: 0, locked: false };
+                lv.risingLava = { baseY: 505, amp: 16, speed: 2.0 };
+                addCannon(920, 325, -1, 2.2, 310 * speedBoost, 0.3);
+            }
+            else if (arch === 7) {
+                // [7] 고지대 하강 & 레이저 그리드 돌파형 (좌상단 -> 우하단)
+                lv.spawn = { x: 42, y: 120 };
+                addPlat(0, 170, 185, 24);
+                addPlat(240, 235, 140, 24, { troll: 'crumble', timer: 0.28 });
+                addPlat(440, 305, 145, 24);
+                addPlat(620, 375, 120, 24, { troll: 'moving', vx: 130, minX: 560, maxX: 695 });
+                addPlat(795, 440, 165, 120);
+                lv.door = { x: 875, y: 374, w: 46, h: 66, troll: null, moves: [], moveIdx: 0, locked: false };
+                addLaser(310, 0, 14, 540, { period: 2.1, offTime: 0.95, warnTime: 0.5, phase: 0 });
+                addLaser(515, 0, 14, 540, { period: 2.1, offTime: 0.95, warnTime: 0.5, phase: 0.7 });
+                addLaser(710, 0, 14, 540, { period: 2.1, offTime: 0.95, warnTime: 0.5, phase: 1.4 });
+                addFirebar(510, 305, 3, 21, -2.4 * speedBoost, 0.5);
+            }
+            else if (arch === 8) {
+                // [8] 화염봉 & 대포 탄막 회피 지대
+                lv.spawn = { x: 42, y: 392 };
+                addCeiling(24);
+                addPlat(0, 440, 960, 120);
+                addPlat(260, 355, 100, 22);
+                addPlat(540, 355, 100, 22);
+                addFirebar(310, 355, 4, 21, 2.3 * speedBoost, 0);
+                addFirebar(590, 355, 4, 21, -2.5 * speedBoost, 1.5);
+                addCannon(925, 405, -1, Math.max(1.3, 2.0 - chIdx * 0.03), 360 * speedBoost, 0);
+                addCannon(925, 320, -1, Math.max(1.4, 2.2 - chIdx * 0.03), 330 * speedBoost, 0.6);
+                addSpike(440, 440, 30, 26, { troll: 'popup', triggerX: 390 });
+                addSpike(745, 440, 30, 26, { troll: 'jumpPopup', triggerX: 690 });
+            }
+            else if (arch === 9) {
+                // [9] 챕터 피날레 복합 관문 (워프/압착/도망가는 둥지/화염봉 종합)
+                addCeiling(24);
+                addPlat(0, 440, 255, 120);
+                addPlat(350, 385, 115, 24, { troll: 'moving', vx: 145, minX: 275, maxX: 445 });
+                addPlat(560, 440, 400, 120);
+                addPlat(630, 24, 90, 88, { troll: 'fallingCeiling', triggerX: 600, deadly: true });
+                addFirebar(425, 290, 3, 22, 2.5 * speedBoost, 0);
+                addLaser(765, 24, 14, 416, { period: 2.0, offTime: 0.9, warnTime: 0.45 });
+                lv.door = { x: 850, y: 374, w: 46, h: 66, troll: 'teleport', moves: [{ dist: 72, targetX: 95 }], moveIdx: 0, locked: false };
+                addSpike(185, 440, 30, 26, { troll: 'popup', triggerX: 150 });
+            }
+            if (arch >= 10) {
+                EXTRA_LAYOUTS[arch - 10]({
+                    P: addPlat, S: addSpike, W: addSaw, L: addLaser, F: addFirebar, C: addCannon, r: rng, sb: speedBoost,
+                    spawn: (x, y) => { lv.spawn = { x, y }; },
+                    door: (x, floor, o = {}) => { lv.door = { x, y: floor - 66, w: 46, h: 66, troll: null, moves: [], moveIdx: 0, speed: 780, locked: false, ...o }; },
+                    fake: (x, floor) => lv.fakeDoors.push({ x, y: floor - 66, w: 46, h: 66 }),
+                    key: (x, y) => lv.keys.push({ x, y, w: 26, h: 26, collected: false }),
+                    pad: (x, floor, force) => lv.bouncePads.push({ x, y: floor - 14, w: 52, h: 14, force }),
+                    lava: (baseY, amp, speed) => { lv.risingLava = { baseY, amp, speed }; }
+                });
+            }
+
+            // ---------------------------------------------------------
+            // C. 챕터마다 다른 함정을 지형에 맞춰 추가
+            // ---------------------------------------------------------
+            const feet = lv.spawn.y + 32;
+            const under = (p, x, y) => x >= p.x - 12 && x <= p.x + p.w + 12 && Math.abs(p.y - y) < 60;
+            const isEnd = p => under(p, lv.spawn.x + 12, feet) || under(p, lv.door.x + 23, lv.door.y + 66);
+            const isPad = p => lv.bouncePads.some(b => b.x + b.w > p.x && b.x < p.x + p.w && Math.abs(b.y + b.h - p.y) < 14);
+            // 함정을 놓을 만한 넓은 바닥 (출발점과 둥지에서 떨어진 곳)
+            const spots = [];
+            for (const p of lv.platforms) {
+                if (p.troll || p.y < 120 || p.y > 480 || p.w < 90 || isPad(p)) continue;
+                for (let x = p.x + 45; x <= p.x + p.w - 45; x += 45) {
+                    if (Math.abs(x - lv.spawn.x) < 150 && Math.abs(p.y - feet) < 80) continue;
+                    if (Math.abs(x - lv.door.x - 23) < 110 && Math.abs(p.y - lv.door.y - 66) < 80) continue;
+                    if (lv.spikes.some(s => Math.abs(s.x + 15 - x) < 75 && Math.abs(s.y - p.y) < 60)) continue;
+                    if (lv.platforms.some(q => q !== p && x > q.x - 40 && x < q.x + q.w + 40 && q.y < p.y && q.y + q.h > p.y - 60)) continue;
+                    spots.push({ x, y: p.y, p });
+                }
+            }
+            const spot = () => spots.length ? spots[Math.floor(rng() * spots.length)] : null;
+            const hops = lv.platforms.filter(p => !p.troll && p.h <= 30 && p.w >= 80 && p.w <= 160 && p.y > 60 && !isEnd(p) && !isPad(p));
+            const hop = () => hops.length ? hops[Math.floor(rng() * hops.length)] : null;
+            const goRight = lv.door.x > lv.spawn.x;
+            const popup = s => s && addSpike(s.x - 15, s.y, 30, 26, { troll: 'popup', triggerX: goRight ? s.x - 60 : s.x + 60, triggerDir: goRight ? 'right' : 'left' });
+            const dash = (v, trig) => {
+                const y = lv.door.y + 46, x = goRight ? 935 : 25;
+                addSaw(x, y, 19, { troll: 'dash', vx: goRight ? -v : v, triggerX: trig ?? (goRight ? 500 : 460), triggerDir: goRight ? 'right' : 'left' });
+            };
+            const s1 = spot(), h1 = hop();
+            switch (chIdx) {
+                case 0: if (sub > 1) popup(s1); break;
+                case 1:
+                    if (h1) { h1.troll = 'moving'; h1.vx = 85 * speedBoost; h1.minX = h1.x - 35; h1.maxX = h1.x + 35; }
+                    else if (s1) addSpike(s1.x - 15, s1.y, 30, 26, { troll: 'jumpPopup' });
+                    break;
+                case 2: {
+                    const y = lv.door.y + 34;
+                    addSpike(goRight ? 925 : 5, y, 30, 24, { troll: 'shoot', vx: (goRight ? -1 : 1) * (330 + sub * 12), triggerX: goRight ? 330 : 630, triggerDir: goRight ? 'right' : 'left' });
+                    break;
+                }
+                case 3:
+                    if (s1) {
+                        const above = lv.platforms.filter(q => q.y + q.h < s1.y - 60 && q.x < s1.x + 50 && q.x + q.w > s1.x - 50).reduce((m, q) => Math.max(m, q.y + q.h), 0);
+                        const top = Math.max(above, s1.y - 300);
+                        if (s1.y - top > 150) addPlat(s1.x - 42, top, 84, 70, { troll: 'fallingCeiling', deadly: true, landY: s1.y, triggerX: goRight ? s1.x - 85 : s1.x + 85, triggerDir: goRight ? 'right' : 'left' });
+                        else popup(s1);
+                    }
+                    break;
+                case 4: dash(370 + sub * 10); break;
+                case 5:
+                    if (s1) {
+                        lv.bouncePads.push({ x: s1.x - 23, y: s1.y - 14, w: 46, h: 14, force: 800 });
+                        addPlat(s1.x - 40, Math.max(0, s1.y - 250), 80, 18);
+                        addSpike(s1.x - 34, Math.max(0, s1.y - 250) + 18, 68, 26, { dir: 'down' });
+                    }
+                    break;
+                case 6:
+                    if (s1) {
+                        const p = s1.p, w = Math.min(260, p.w - 20), x = Math.max(p.x + 10, Math.min(p.x + p.w - w - 10, s1.x - w / 2));
+                        if (sub % 2) lv.conveyors.push({ x, y: p.y - 6, w, h: 10, speed: (goRight ? -1 : 1) * (140 + sub * 7) });
+                        else lv.iceZones.push({ x, w, y: p.y - 6 });
+                    } else lv.iceZones.push({ x: 200, w: 560, y: -50 });
+                    break;
+                case 7: lv.invertZones.push({ x: 250 + Math.floor(rng() * 120), w: 300 + sub * 12 }); break;
+                case 8:
+                    if (s1 && s1.p.w > 230 && ![3, 16, 17].includes(arch)) {
+                        const w = 170, x = Math.max(s1.p.x + 60, Math.min(s1.p.x + s1.p.w - w - 30, s1.x - w / 2)), y = s1.y - 185;
+                        addPlat(x - 70, Math.max(0, y), w + 140, 20);
+                        lv.gravityZones.push({ x, w });
+                    } else popup(s1);
+                    break;
+                case 9: if (s1) lv.portals.push({ x: s1.x - 13, y: s1.y - 62, w: 26, h: 60, targetX: lv.spawn.x, targetY: lv.spawn.y - 10, color: '#f43f5e' }); else popup(s1); break;
+                case 10: lv.darkness = true; break;
+                case 11: hops.forEach((p, i) => { if (i % 2 === 0) { p.troll = 'blink'; p.blinkPeriod = 1.7; p.blinkPhase = i * 0.5 + rng(); } }); if (!hops.length) popup(s1); break;
+                case 12:
+                    if (!lv.keys.length && s1) {
+                        lv.door.locked = true;
+                        lv.keys.push({ x: s1.x - 13, y: s1.y - 95, w: 26, h: 26, collected: false });
+                        dash(330, 9999);
+                    }
+                    break;
+                case 13: if (ONE_WAY.has(arch) && !lv.keys.length) lv.chasingWall = { x: goRight ? -60 : 982, w: 38, dir: goRight ? 1 : -1, speed: 112 + sub * 5 }; else dash(390); break;
+                case 14:
+                    if (s1) { addPlat(s1.x - 16, s1.y - 150, 32, 150, { troll: 'fake' }); }
+                    { const s2 = spot(); if (s2) addSpike(s2.x - 15, s2.y - 26, 30, 26, { troll: 'fake' }); }
+                    break;
+                case 15: lv.wind = { force: 170 + sub * 8, period: 2.5 }; break;
+                case 16:
+                    if (h1 && s1) {
+                        // 스위치를 밟으면 발판 하나가 다른 자리로 옮겨짐
+                        lv.switches.push({ x: s1.x - 17, y: s1.y - 12, w: 34, h: 12, pressed: false });
+                        h1.morphGroup = 1;
+                        addPlat(h1.x + (goRight ? 26 : -26), h1.y - 34, h1.w, h1.h, { morphGroup: 2, solid: false, alpha: 0.18 });
+                    } else if (s1) {
+                        lv.switches.push({ x: s1.x - 17, y: s1.y - 12, w: 34, h: 12, pressed: false });
+                        const nx = s1.x + (goRight ? 45 : -145), ny = s1.y - 80;
+                        if (!lv.platforms.some(q => q.x < nx + 125 && q.x + q.w > nx - 25 && q.y < ny + 60 && q.y + q.h > ny - 60)) addPlat(nx, ny, 100, 22, { morphGroup: 2, solid: false, alpha: 0.18 });
+                        popup(spot());
+                    }
+                    break;
+                case 17: lv.wind = { force: 145, period: 2.4 }; if (ONE_WAY.has(arch) && !lv.keys.length) lv.chasingWall = { x: goRight ? -64 : 986, w: 38, dir: goRight ? 1 : -1, speed: 105 + sub * 5 }; else popup(s1); break;
+                case 18: lv.darkness = true; lv.invertZones.push({ x: 330 + Math.floor(rng() * 80), w: 280 }); break;
+                case 19: lv.wind = { force: 160, period: 2.3 }; dash(380 + sub * 8); popup(s1); break;
+            }
+
+            // ---------------------------------------------------------
+            // D. 같은 지형이라도 위치를 조금씩 바꾸고, 절반은 좌우를 뒤집음
+            // ---------------------------------------------------------
+            for (const p of lv.platforms) {
+                if (p.h > 30 || p.y < 60 || isEnd(p) || isPad(p) || p.w > 170 || p.troll === 'fallingCeiling' || p.troll === 'fake') continue;
+                const dx = Math.round((rng() - 0.5) * 26), dy = Math.round((rng() - 0.5) * 24);
+                p.x += dx; p.minX += dx; p.maxX += dx; p.y += dy; p.minY += dy; p.maxY += dy;
+            }
+            for (const l of lv.lasers) l.x += Math.round((rng() - 0.5) * 36);
+            for (const f of lv.firebars) { f.angle = rng() * 6.28; if (rng() < 0.5) f.speed *= -1; }
+            if (stageNum > 1 && rng() < 0.5) mirrorLevel(lv);
+            return lv;
+        }
+
+        function mirrorLevel(lv) {
+            const M = LOGICAL_W, flip = d => d === 'left' ? 'right' : 'left', far = v => v === 9999 ? 9999 : M - v;
+            const box = o => { o.x = M - o.x - o.w; };
+            lv.spawn.x = M - lv.spawn.x - 24;
+            box(lv.door);
+            lv.door.moves.forEach(m => { m.targetX = M - m.targetX - 46; });
+            lv.fakeDoors.forEach(box);
+            for (const p of lv.platforms) {
+                box(p);
+                const a = p.minX; p.minX = M - p.maxX - p.w; p.maxX = M - a - p.w;
+                p.vx = -p.vx || 0; p.shiftDx = -p.shiftDx || 0;
+                p.triggerX = M - p.triggerX; p.triggerDir = flip(p.triggerDir);
+            }
+            for (const s of lv.spikes) { box(s); s.vx = -s.vx || 0; s.triggerX = far(s.triggerX); s.triggerDir = flip(s.triggerDir); }
+            for (const s of lv.saws) {
+                s.x = M - s.x; s.vx = -s.vx;
+                const a = s.minX; s.minX = M - s.maxX; s.maxX = M - a;
+                s.triggerX = far(s.triggerX); s.triggerDir = flip(s.triggerDir);
+            }
+            [lv.bouncePads, lv.gravityZones, lv.invertZones, lv.iceZones, lv.lasers, lv.keys, lv.switches].forEach(l => l.forEach(box));
+            lv.conveyors.forEach(c => { box(c); c.speed *= -1; });
+            lv.portals.forEach(p => { box(p); p.targetX = M - p.targetX - 24; });
+            lv.firebars.forEach(f => { f.cx = M - f.cx; f.speed *= -1; f.angle = Math.PI - f.angle; });
+            lv.cannons.forEach(c => { box(c); c.dir *= -1; });
+            if (lv.chasingWall) { box(lv.chasingWall); lv.chasingWall.dir *= -1; }
+        }
+
+        /* =========================================================
+           6. 입력 처리 (키보드 + 모바일 터치)
+           ========================================================= */
+        const keys = { left: false, right: false, jumpPressed: false, jumpHeld: false };
+
+        window.addEventListener('keydown', (e) => {
+            if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space', ' '].includes(e.key)) e.preventDefault();
+            sfx.init();
+            const k = e.key.toLowerCase();
+            if (k === 'arrowleft' || k === 'a') keys.left = true;
+            if (k === 'arrowright' || k === 'd') keys.right = true;
+            if (k === ' ' || k === 'arrowup' || k === 'w') {
+                if (!keys.jumpHeld) keys.jumpPressed = true;
+                keys.jumpHeld = true;
+            }
+            if (k === 'r' && gameState === 'playing') restartStage(false);
+            if (k === 'escape') {
+                if (gameState === 'leaderboard') closeLeaderboardModal();
+                else toggleStageModal();
+            } else if (k === 'm') {
+                toggleStageModal();
+            }
+        }, { passive: false });
+
+        window.addEventListener('keyup', (e) => {
+            const k = e.key.toLowerCase();
+            if (k === 'arrowleft' || k === 'a') keys.left = false;
+            if (k === 'arrowright' || k === 'd') keys.right = false;
+            if (k === ' ' || k === 'arrowup' || k === 'w') {
+                keys.jumpHeld = false;
+                if (gameState === 'playing' && player.vy * gravityDir < -180) player.vy *= 0.52;
+            }
+        });
+
+        function bindTouch(id, onDown, onUp) {
+            const el = document.getElementById(id);
+            const start = (e) => { e.preventDefault(); sfx.init(); el.classList.add('active'); onDown(); };
+            const end = (e) => { e.preventDefault(); el.classList.remove('active'); onUp(); };
+            el.addEventListener('touchstart', start, { passive: false });
+            el.addEventListener('touchend', end, { passive: false });
+            el.addEventListener('touchcancel', end, { passive: false });
+            el.addEventListener('mousedown', start);
+            el.addEventListener('mouseup', end);
+            el.addEventListener('mouseleave', end);
+        }
+        bindTouch('touchLeft', () => keys.left = true, () => keys.left = false);
+        bindTouch('touchRight', () => keys.right = true, () => keys.right = false);
+        bindTouch('touchJump', () => {
+            if (!keys.jumpHeld) keys.jumpPressed = true;
+            keys.jumpHeld = true;
+        }, () => {
+            keys.jumpHeld = false;
+            if (gameState === 'playing' && player.vy * gravityDir < -180) player.vy *= 0.52;
+        });
+        bindTouch('touchRestart', () => { if (gameState === 'playing') restartStage(false); }, () => {});
+
+        /* =========================================================
+           7. 게임 상태 및 업데이트 루프
+           ========================================================= */
+        let currentStageNum = Math.min(200, Math.max(1, saveData.unlockedStage));
+        let lv = buildLevel(currentStageNum);
+        let gameState = 'start';
+        let prevStateBeforeModal = 'playing';
+        let respawnTimer = 0;
+        let clearTimer = 0;
+        let screenShake = 0;
+        let flashAlpha = 0;
+        let gravityDir = 1;
+        let invertActive = false;
+        let onIce = false;
+        let portalCooldown = 0;
+        let stageTime = 0;
+        let totalTime = saveData.totalTime || 0;
+        let currentWind = 0;
+        let tauntText = '';
+        let tauntTimer = 0;
+        let togglePhase = 0; // 점프 연동 빨강/파랑 블록 상태
+        let particles = [];
+
+        const player = {
+            x: 48, y: 392, w: 24, h: 32,
+            vx: 0, vy: 0,
+            onGround: false, coyoteTimer: 0, jumpBuffer: 0,
+            facing: 1, alive: true, walkPhase: 0, ridingPlatform: null
+        };
+
+        function spawnParticles(x, y, count = 20, color = null) {
+            const palette = color ? [color, '#fff'] : ['#ffd23f', '#ffe680', '#ffffff', '#ff9f43'];
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 70 + Math.random() * 320;
+                particles.push({
+                    x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 100,
+                    size: 4 + Math.random() * 6,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    life: 0.35 + Math.random() * 0.35
+                });
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('stageBadge').textContent = `${currentStageNum} / 200`;
+            document.getElementById('chapterBadge').textContent = `${lv.theme.name} · ${lv.title}`;
+            document.getElementById('deathBadge').textContent = `실패: ${saveData.totalDeaths}`;
+            const mins = String(Math.floor(totalTime / 60)).padStart(2, '0');
+            const secs = String(Math.floor(totalTime % 60)).padStart(2, '0');
+            document.getElementById('timerBadge').textContent = `⏱ ${mins}:${secs}`;
+        }
+
+        function loadStage(num) {
+            currentStageNum = Math.max(1, Math.min(200, num));
+            lv = buildLevel(currentStageNum);
+            player.x = lv.spawn.x; player.y = lv.spawn.y;
+            player.vx = 0; player.vy = 0;
+            player.onGround = false; player.coyoteTimer = 0; player.jumpBuffer = 0;
+            player.facing = 1; player.alive = true; player.walkPhase = 0; player.ridingPlatform = null;
+            gravityDir = 1; invertActive = false; onIce = false;
+            portalCooldown = 0; stageTime = 0; togglePhase = 0; particles = [];
+            updateHUD();
+        }
+
+        function restartStage(countDeath = false) {
+            if (countDeath) { saveData.totalDeaths++; writeSave(); }
+            loadStage(currentStageNum);
+            gameState = 'playing';
+        }
+
+        function killPlayer() {
+            if (!player.alive || gameState !== 'playing') return;
+            player.alive = false;
+            saveData.totalDeaths++;
+            writeSave();
+            updateHUD();
+            sfx.play('die');
+            screenShake = 11;
+            tauntText = TAUNTS[Math.floor(Math.random() * TAUNTS.length)];
+            tauntTimer = 1.1;
+            spawnParticles(player.x + player.w / 2, player.y + player.h / 2, 24);
+            gameState = 'dead';
+            respawnTimer = 0.24;
+        }
+
+        // 왼쪽으로 가는 스테이지에서는 반대 방향으로 지나갈 때 함정이 켜짐
+        function trigHit(p) {
+            return p.triggerDir === 'left' ? player.x < p.triggerX : player.x + player.w > p.triggerX;
+        }
+        function rectOverlap(a, b) {
+            return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        }
+        function circleRectOverlap(cx, cy, r, rect) {
+            const nx = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+            const ny = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+            const dx = cx - nx, dy = cy - ny;
+            return dx * dx + dy * dy < r * r;
+        }
+
+        function update(dt) {
+            if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 38);
+            if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 2.8);
+            if (portalCooldown > 0) portalCooldown = Math.max(0, portalCooldown - dt);
+            if (tauntTimer > 0) tauntTimer = Math.max(0, tauntTimer - dt);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.life -= dt; p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            if (gameState === 'dead') {
+                respawnTimer -= dt;
+                if (respawnTimer <= 0) { loadStage(currentStageNum); gameState = 'playing'; }
+                return;
+            }
+            if (gameState === 'clearing') {
+                clearTimer -= dt;
+                if (clearTimer <= 0) {
+                    if (currentStageNum < 200) { loadStage(currentStageNum + 1); gameState = 'playing'; }
+                    else showWinScreen();
+                }
+                return;
+            }
+            if (gameState !== 'playing') return;
+
+            stageTime += dt;
+            totalTime += dt;
+            if (Math.floor(totalTime) !== Math.floor(totalTime - dt)) {
+                saveData.totalTime = Math.floor(totalTime);
+                updateHUD();
+            }
+            const pxCenter = player.x + player.w / 2;
+
+            // 돌풍 계산
+            currentWind = lv.wind ? Math.sin((stageTime / lv.wind.period) * Math.PI * 2) * lv.wind.force : 0;
+            onIce = lv.iceZones.some(z => pxCenter >= z.x && pxCenter <= z.x + z.w);
+            invertActive = lv.invertZones.some(z => pxCenter >= z.x && pxCenter <= z.x + z.w);
+
+            const inGrav = lv.gravityZones.some(z => pxCenter >= z.x && pxCenter <= z.x + z.w);
+            const newGrav = inGrav ? -1 : 1;
+            if (newGrav !== gravityDir) { gravityDir = newGrav; flashAlpha = 0.25; sfx.play('portal'); }
+
+            // 좌우 이동
+            let dir = 0;
+            if (keys.left) dir -= 1;
+            if (keys.right) dir += 1;
+            if (invertActive) dir *= -1;
+
+            const accel = onIce ? PHYSICS.iceAccel : PHYSICS.moveAccel;
+            const fric = onIce ? PHYSICS.iceFriction : PHYSICS.moveFriction;
+            if (dir !== 0) {
+                player.vx += dir * accel * dt;
+                player.vx = Math.max(-PHYSICS.maxSpeed, Math.min(PHYSICS.maxSpeed, player.vx));
+                player.facing = dir;
+            } else {
+                const dec = fric * dt;
+                if (Math.abs(player.vx) <= dec) player.vx = 0;
+                else player.vx -= Math.sign(player.vx) * dec;
+            }
+
+            // 걷기 애니메이션
+            if (player.onGround && Math.abs(player.vx) > 25) player.walkPhase += dt * 16;
+            else player.walkPhase = 0;
+
+            // 점프
+            let didJump = false;
+            if (keys.jumpPressed) { player.jumpBuffer = PHYSICS.jumpBufferTime; keys.jumpPressed = false; }
+            else player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
+
+            if (player.onGround) player.coyoteTimer = PHYSICS.coyoteTime;
+            else player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+
+            if (player.jumpBuffer > 0 && player.coyoteTimer > 0) {
+                player.vy = -PHYSICS.jumpForce * gravityDir;
+                player.onGround = false; player.ridingPlatform = null; player.coyoteTimer = 0; player.jumpBuffer = 0;
+                didJump = true;
+                togglePhase = 1 - togglePhase; // 점프 연동 블록 전환
+                sfx.play('jump');
+            }
+
+            // 중력
+            player.vy += PHYSICS.gravity * gravityDir * dt;
+            if (gravityDir === 1) player.vy = Math.min(PHYSICS.maxFall, player.vy);
+            else player.vy = Math.max(-PHYSICS.maxFall, player.vy);
+
+            // 플랫폼 업데이트
+            let rideDx = 0, rideDy = 0;
+            let riddenPlat = null;
+            for (const p of lv.platforms) {
+                p.oldX = p.x; p.oldY = p.y; p.dx = 0; p.dy = 0;
+                if (p.troll === 'collapse') {
+                    if (p.state === 'idle' && trigHit(p)) { p.state = 'falling'; sfx.play('troll'); screenShake = 4; }
+                    if (p.state === 'falling') { p.vy += 1250 * dt; p.y += p.vy * dt; }
+                } else if (p.troll === 'crumble') {
+                    if (p.state === 'shaking') {
+                        p.timer -= dt;
+                        if (p.timer <= 0) { p.state = 'falling'; sfx.play('troll'); }
+                    } else if (p.state === 'falling') { p.vy += 1250 * dt; p.y += p.vy * dt; }
+                } else if (p.troll === 'shift') {
+                    if (p.state === 'idle' && trigHit(p)) { p.state = 'shifting'; sfx.play('troll'); }
+                    if (p.state === 'shifting') {
+                        const step = 420 * dt;
+                        if (Math.abs(p.shiftDx) <= step) { p.x += p.shiftDx; p.shiftDx = 0; p.state = 'done'; }
+                        else { const s = Math.sign(p.shiftDx) * step; p.x += s; p.shiftDx -= s; }
+                    }
+                } else if (p.troll === 'fallingCeiling') {
+                    if (p.state === 'idle' && trigHit(p)) { p.state = 'falling'; sfx.play('troll'); }
+                    if (p.state === 'falling') {
+                        p.vy += 1450 * dt; p.y += p.vy * dt;
+                        if (p.y + p.h >= p.landY) { p.y = p.landY - p.h; p.vy = 0; p.state = 'landed'; screenShake = 7; }
+                    }
+                } else if (p.troll === 'blink') {
+                    const phase = ((stageTime + p.blinkPhase) % p.blinkPeriod) / p.blinkPeriod;
+                    p.solid = phase < 0.55 && (p.solid || !rectOverlap(player, p));
+                    p.alpha = p.solid ? 1 : 0.15;
+                } else if (p.troll === 'jumpToggle') {
+                    p.solid = ((p.toggleGroup === 1 && togglePhase === 0) || (p.toggleGroup === 2 && togglePhase === 1)) && (p.solid || !rectOverlap(player, p));
+                    p.alpha = p.solid ? 1 : 0.18;
+                } else if (p.troll === 'moving') {
+                    p.x += p.vx * dt; p.y += p.vy * dt;
+                    if (p.vx !== 0) {
+                        if (p.x <= p.minX) { p.x = p.minX; p.vx = Math.abs(p.vx); }
+                        if (p.x >= p.maxX) { p.x = p.maxX; p.vx = -Math.abs(p.vx); }
+                    }
+                    if (p.vy !== 0) {
+                        if (p.y <= p.minY) { p.y = p.minY; p.vy = Math.abs(p.vy); }
+                        if (p.y >= p.maxY) { p.y = p.maxY; p.vy = -Math.abs(p.vy); }
+                    }
+                    p.dx = p.x - p.oldX; p.dy = p.y - p.oldY;
+                    // 플레이어가 움직이는 발판 위에 서 있으면 함께 이동 (중력 반전 포함)
+                    const onTop = gravityDir === 1 && Math.abs((player.y + player.h) - p.oldY) < 8;
+                    const onBot = gravityDir === -1 && Math.abs(player.y - (p.oldY + p.h)) < 8;
+                    const isRiding = player.onGround && (player.ridingPlatform === p || (player.x + player.w > p.oldX && player.x < p.oldX + p.w && (onTop || onBot)));
+                    if (isRiding) {
+                        rideDx += p.dx; rideDy += p.dy;
+                        riddenPlat = p;
+                    }
+                } else if (p.troll === 'fake' && p.state === 'fading') {
+                    p.alpha = Math.max(0, p.alpha - dt * 3);
+                }
+            }
+
+            // 컨베이어 벨트 + 돌풍
+            let convPush = currentWind * 0.55;
+            for (const c of lv.conveyors) {
+                if (player.onGround && player.x + player.w > c.x && player.x < c.x + c.w && Math.abs((player.y + player.h) - (c.y + 6)) < 12) {
+                    convPush += c.speed;
+                }
+            }
+
+            // 움직이는 발판 탑승 시 Y좌표를 X축 충돌 검사 전에 먼저 보정
+            if (rideDy !== 0) {
+                player.y += rideDy;
+            }
+
+            // X축 이동 & 충돌 (움직이는 발판과의 상대 속도 기준)
+            const totalDx = (player.vx + convPush) * dt + rideDx;
+            player.x += totalDx;
+            if (player.x < 0) { player.x = 0; player.vx = 0; }
+            if (player.x + player.w > LOGICAL_W) { player.x = LOGICAL_W - player.w; player.vx = 0; }
+
+            for (const p of lv.platforms) {
+                if (!p.solid) continue;
+                if ((p.troll === 'collapse' || p.troll === 'crumble') && p.state === 'falling' && p.y > 465) continue;
+                if (rectOverlap(player, p)) {
+                    if (p.troll === 'fake') { p.state = 'fading'; continue; }
+                    if (p.troll === 'invisible') p.revealed = true;
+                    if (p.deadly && p.state === 'falling') { killPlayer(); return; }
+                    // 발끝이나 머리가 발판 윗면/아랫면에 미세하게 걸친 경우는 Y축 충돌에서 처리
+                    if (player.y < p.y && (player.y + player.h) - p.y <= 10) continue;
+                    if (player.y > p.y && (p.y + p.h) - player.y <= 10) continue;
+                    const relDx = totalDx - (p.dx || 0);
+                    // 한 번에 멀리 튕겨 나가지 않게, 가까운 옆면일 때만 옆으로 밀어냄
+                    if (relDx > 0 ? player.x + player.w - p.x > 30 : p.x + p.w - player.x > 30) continue;
+                    if (relDx > 0) {
+                        player.x = p.x - player.w; player.vx = 0;
+                    } else if (relDx < 0) {
+                        player.x = p.x + p.w; player.vx = 0;
+                    }
+                }
+            }
+
+            // Y축 이동 & 충돌
+            player.y += player.vy * dt;
+            player.onGround = false;
+            player.ridingPlatform = null;
+            for (const p of lv.platforms) {
+                if (!p.solid) continue;
+                if ((p.troll === 'collapse' || p.troll === 'crumble') && p.state === 'falling' && p.y > 465) continue;
+                if (rectOverlap(player, p)) {
+                    if (p.troll === 'fake') { p.state = 'fading'; continue; }
+                    if (p.troll === 'invisible') p.revealed = true;
+                    if (p.deadly && p.state === 'falling') { killPlayer(); return; }
+                    const isTopHit = (p === riddenPlat)
+                        ? (gravityDir === 1 && player.vy >= 0)
+                        : ((player.vy * dt - (p.dy || 0)) >= 0);
+                    // 뛰어오르다 모서리에 살짝 걸리면 밀어 올림 (벽이나 바닥 속으로 끼는 것 방지)
+                    const feetIn = player.y + player.h - p.y, headIn = p.y + p.h - player.y;
+                    if (gravityDir === 1 && !isTopHit && feetIn <= 14 && feetIn < headIn) { player.y = p.y - player.h; continue; }
+                    if (gravityDir === -1 && isTopHit && headIn <= 14 && headIn < feetIn) { player.y = p.y + p.h; continue; }
+                    if (isTopHit) {
+                        player.y = p.y - player.h; player.vy = 0;
+                        if (gravityDir === 1) {
+                            player.onGround = true;
+                            player.ridingPlatform = p;
+                            if (p.troll === 'crumble' && p.state === 'idle') p.state = 'shaking';
+                        }
+                    } else {
+                        player.y = p.y + p.h; player.vy = 0;
+                        if (gravityDir === -1) {
+                            player.onGround = true;
+                            player.ridingPlatform = p;
+                            if (p.troll === 'crumble' && p.state === 'idle') p.state = 'shaking';
+                        }
+                    }
+                }
+            }
+
+            if (player.y > LOGICAL_H + 50 || player.y + player.h < -50) { killPlayer(); return; }
+
+            // 추격 가시 벽
+            if (lv.chasingWall) {
+                const cw = lv.chasingWall;
+                cw.x += cw.speed * cw.dir * dt;
+                if (cw.dir > 0 ? player.x < cw.x + cw.w - 4 : player.x + player.w > cw.x + 4) { killPlayer(); return; }
+            }
+
+            // 점프대
+            for (const bp of lv.bouncePads) {
+                if (rectOverlap(player, bp)) {
+                    player.vy = -bp.force * gravityDir;
+                    player.onGround = false;
+                    sfx.play('bounce');
+                }
+            }
+
+            // 포털
+            if (portalCooldown <= 0) {
+                for (const pt of lv.portals) {
+                    if (rectOverlap(player, pt)) {
+                        player.x = pt.targetX; player.y = pt.targetY;
+                        player.vy = 0; portalCooldown = 0.45;
+                        sfx.play('portal');
+                        spawnParticles(pt.targetX + 12, pt.targetY + 16, 16, pt.color);
+                        break;
+                    }
+                }
+            }
+
+            // 열쇠 획득 (저주받은 함정 발동)
+            for (const k of lv.keys) {
+                if (!k.collected && rectOverlap(player, k)) {
+                    k.collected = true;
+                    lv.door.locked = false;
+                    sfx.play('key');
+                    screenShake = 5;
+                    spawnParticles(k.x + k.w / 2, k.y + k.h / 2, 16, '#ffd166');
+                    lv.spikes.forEach(s => { if (s.triggerX === 9999) s.triggered = true; });
+                    lv.saws.forEach(sw => { if (sw.triggerX === 9999) sw.triggered = true; });
+                }
+            }
+
+            // 숨겨진 변형 스위치
+            for (const sw of lv.switches) {
+                if (!sw.pressed && rectOverlap(player, sw)) {
+                    sw.pressed = true;
+                    sfx.play('troll');
+                    flashAlpha = 0.35;
+                    screenShake = 6;
+                    lv.platforms.forEach(p => {
+                        if (p.morphGroup === 1) { p.solid = false; p.alpha = 0; }
+                        if (p.morphGroup === 2) { p.solid = true; p.alpha = 1; }
+                    });
+                }
+            }
+
+            // 가시
+            for (const s of lv.spikes) {
+                const hitTrig = s.triggerDir === 'left' ? (player.x < s.triggerX) : (player.x + player.w > s.triggerX);
+                if (s.troll === 'popup' && !s.triggered && hitTrig) { s.triggered = true; sfx.play('troll'); }
+                else if (s.troll === 'jumpPopup' && !s.triggered && didJump && Math.abs(player.x - s.x) < 150) { s.triggered = true; sfx.play('troll'); }
+                else if ((s.troll === 'falling' || s.troll === 'shoot') && !s.triggered && hitTrig) { s.triggered = true; sfx.play('troll'); }
+                if (s.triggered) {
+                    if (s.troll === 'popup' || s.troll === 'jumpPopup') {
+                        if (s.dir === 'up' && s.y > s.riseY) s.y = Math.max(s.riseY, s.y - 380 * dt);
+                    } else if (s.troll === 'falling') {
+                        s.vy += 1400 * dt; s.y += s.vy * dt;
+                        if (s.y + s.h > 440) { s.y = 440 - s.h; s.vy = 0; }
+                    } else if (s.troll === 'shoot') {
+                        s.x += s.vx * dt;
+                    }
+                    if (!s.fake) {
+                        const hb = { x: s.x + 6, y: s.y + 6, w: Math.max(4, s.w - 12), h: Math.max(4, s.h - 10) };
+                        if (rectOverlap(player, hb)) { killPlayer(); return; }
+                    }
+                }
+            }
+
+            // 톱날
+            for (const sw of lv.saws) {
+                sw.angle += dt * 11;
+                const sawTrig = sw.triggerDir === 'left' ? (player.x < sw.triggerX) : (player.x + player.w > sw.triggerX);
+                if (sw.troll === 'dash' && !sw.triggered && sawTrig) { sw.triggered = true; sfx.play('troll'); }
+                if (sw.triggered) {
+                    sw.x += sw.vx * dt; sw.y += sw.vy * dt;
+                    if (sw.troll === 'patrol') {
+                        if (sw.x <= sw.minX) { sw.x = sw.minX; sw.vx = Math.abs(sw.vx); }
+                        if (sw.x >= sw.maxX) { sw.x = sw.maxX; sw.vx = -Math.abs(sw.vx); }
+                    }
+                    if (circleRectOverlap(sw.x, sw.y, sw.r - 4, player)) { killPlayer(); return; }
+                }
+            }
+
+            // 신규: 주기적 레이저 빔
+            for (const l of lv.lasers) {
+                const cyc = (stageTime + l.phase) % l.period;
+                if (cyc >= l.offTime + l.warnTime) {
+                    if (rectOverlap(player, { x: l.x + 2, y: l.y, w: Math.max(4, l.w - 4), h: l.h })) { killPlayer(); return; }
+                }
+            }
+
+            // 신규: 회전 화염봉
+            for (const fb of lv.firebars) {
+                fb.angle += fb.speed * dt;
+                for (let i = 1; i <= fb.count; i++) {
+                    const bx = fb.cx + Math.cos(fb.angle) * (i * fb.spacing);
+                    const by = fb.cy + Math.sin(fb.angle) * (i * fb.spacing);
+                    if (circleRectOverlap(bx, by, fb.r - 2, player)) { killPlayer(); return; }
+                }
+            }
+
+            // 신규: 대포 및 포탄
+            for (const cn of lv.cannons) {
+                cn.timer -= dt;
+                if (cn.timer <= 0) {
+                    cn.timer = cn.interval;
+                    lv.projectiles.push({
+                        x: cn.x + (cn.dir > 0 ? cn.w : 0),
+                        y: cn.y + cn.h / 2,
+                        vx: cn.dir * cn.speed,
+                        r: 8
+                    });
+                }
+            }
+            for (let i = lv.projectiles.length - 1; i >= 0; i--) {
+                const pr = lv.projectiles[i];
+                pr.x += pr.vx * dt;
+                if (pr.x < -30 || pr.x > LOGICAL_W + 30) { lv.projectiles.splice(i, 1); continue; }
+                if (circleRectOverlap(pr.x, pr.y, pr.r - 2, player)) { killPlayer(); return; }
+            }
+
+            // 신규: 출렁이는 용암
+            if (lv.risingLava) {
+                const lavaY = lv.risingLava.baseY - Math.sin(stageTime * lv.risingLava.speed) * lv.risingLava.amp;
+                if (player.y + player.h > lavaY + 6) { killPlayer(); return; }
+            }
+
+            // 가짜 문
+            for (const fd of lv.fakeDoors) {
+                if (rectOverlap(player, fd)) { killPlayer(); return; }
+            }
+
+            // 골인 문
+            const d = lv.door;
+            if (d.troll === 'flee' && d.moveIdx < d.moves.length) {
+                const mv = d.moves[d.moveIdx];
+                if (Math.abs(pxCenter - (d.x + d.w / 2)) < mv.dist && !mv.started) { mv.started = true; sfx.play('troll'); }
+                if (mv.started) {
+                    const s = Math.sign(mv.targetX - d.x);
+                    d.x += s * d.speed * dt;
+                    if ((s > 0 && d.x >= mv.targetX) || (s < 0 && d.x <= mv.targetX)) { d.x = mv.targetX; d.moveIdx++; }
+                }
+            } else if (d.troll === 'teleport' && d.moveIdx < d.moves.length) {
+                const mv = d.moves[d.moveIdx];
+                if (Math.abs(pxCenter - (d.x + d.w / 2)) < mv.dist) {
+                    spawnParticles(d.x + d.w / 2, d.y + d.h / 2, 14, lv.theme.door);
+                    d.x = mv.targetX; d.moveIdx++; sfx.play('troll');
+                }
+            }
+
+            if (!d.locked && rectOverlap(player, d)) {
+                if (d.troll === 'boss200' && lv.bossPhase === 0) {
+                    lv.bossPhase = 1;
+                    flashAlpha = 0.6; screenShake = 10; sfx.play('troll');
+                    lv.bossMessage = 'ㅋㅋ 진짜 끝난 줄 알았지? 왼쪽 둥지로 뛰어!';
+                    d.x = 55; d.troll = null;
+                    lv.saws.push({ x: 930, y: 418, r: 22, troll: 'dash', vx: -350, vy: 0, triggered: true, angle: 0 });
+                    return;
+                }
+                sfx.play('clear');
+                spawnParticles(d.x + d.w / 2, d.y + d.h / 2, 26, lv.theme.door);
+                if (!saveData.clearedStages.includes(currentStageNum)) saveData.clearedStages.push(currentStageNum);
+                if (currentStageNum < 200 && saveData.unlockedStage <= currentStageNum) saveData.unlockedStage = currentStageNum + 1;
+                saveData.totalTime = Math.floor(totalTime);
+                writeSave();
+                gameState = 'clearing';
+                clearTimer = 0.38;
+            }
+        }
+
+        /* =========================================================
+           8. 렌더링
+           ========================================================= */
+        // 배경: 해, 구름, 언덕
+        function drawScenery(t) {
+            const dark = lv.chIdx === 10 || lv.chIdx >= 18, drift = stageTime * 6;
+            ctx.save();
+            ctx.fillStyle = dark ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.7)';
+            if (dark) {
+                for (let i = 0; i < 26; i++) ctx.fillRect((i * 137 + 40) % 960, (i * 71 + 30) % 330, 2 + i % 2, 2 + i % 2);
+            } else {
+                ctx.beginPath(); ctx.arc(120 + (lv.chIdx * 83) % 700, 92, 34, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,0.55)';
+                for (let i = 0; i < 4; i++) {
+                    const x = ((i * 290 + currentStageNum * 47 + drift) % 1160) - 100, y = 130 + (i * 67) % 150;
+                    ctx.beginPath(); ctx.arc(x, y, 20, 0, 7); ctx.arc(x + 24, y - 10, 26, 0, 7); ctx.arc(x + 54, y, 19, 0, 7); ctx.fill();
+                }
+            }
+            ctx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.28)';
+            for (let i = 0; i < 4; i++) {
+                ctx.beginPath(); ctx.ellipse(60 + i * 290 + (currentStageNum * 31) % 120, 540, 210, 150 + (i % 2) * 60, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+        }
+        // 발판 위 풀
+        function drawGrass(p, sx, t) {
+            ctx.fillStyle = t.platHi;
+            ctx.beginPath();
+            for (let x = p.x + 8; x < p.x + p.w - 8; x += 17) {
+                const h = 5 + ((x * 7) | 0) % 4;
+                ctx.moveTo(x + sx, p.y + 1); ctx.lineTo(x + 3 + sx, p.y - h); ctx.lineTo(x + 6 + sx, p.y + 1);
+            }
+            ctx.fill();
+        }
+        // 도착 지점: 막대 위 깃발과 알이 든 둥지
+        function drawNest(d, isFake) {
+            const cx = d.x + d.w / 2, by = d.y + d.h, run = !isFake && d.moves && d.moves.some(m => m.started) && d.moveIdx < d.moves.length;
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(d.x + 6, by - 14); ctx.lineTo(d.x + 6, d.y); ctx.stroke();
+            ctx.fillStyle = d.locked ? '#94a3b8' : '#ff5c7a';
+            const wave = Math.sin(stageTime * 6) * 3;
+            ctx.beginPath(); ctx.moveTo(d.x + 7, d.y); ctx.lineTo(d.x + 34, d.y + 9 + wave); ctx.lineTo(d.x + 7, d.y + 19); ctx.fill();
+            // 도망갈 때는 다리가 보임
+            if (run) {
+                ctx.strokeStyle = '#ff9f43'; ctx.lineWidth = 4;
+                const s = Math.sin(stageTime * 45) * 9;
+                ctx.beginPath(); ctx.moveTo(cx - 8, by - 6); ctx.lineTo(cx - 8 + s, by + 3); ctx.moveTo(cx + 8, by - 6); ctx.lineTo(cx + 8 - s, by + 3); ctx.stroke();
+            }
+            // 알
+            for (const [ex, ey] of [[-9, -25], [9, -25], [0, -30]]) {
+                ctx.fillStyle = d.locked ? '#cbd5e1' : '#fffdf5';
+                ctx.beginPath(); ctx.ellipse(cx + ex, by + ey, 8, 11, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = isFake ? '#e63946' : '#7fd8be';
+                ctx.beginPath(); ctx.arc(cx + ex - 2, by + ey - 3, 2, 0, 7); ctx.arc(cx + ex + 3, by + ey + 2, 2, 0, 7); ctx.fill();
+            }
+            // 둥지
+            ctx.fillStyle = d.locked ? '#64748b' : '#e0a82e';
+            ctx.beginPath(); ctx.moveTo(d.x - 5, by - 22); ctx.quadraticCurveTo(cx, by + 20, d.x + d.w + 5, by - 22); ctx.quadraticCurveTo(cx, by - 10, d.x - 5, by - 22); ctx.fill();
+            ctx.strokeStyle = d.locked ? '#475569' : '#a8741a'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) { ctx.moveTo(d.x + 2 + i * 9, by - 15 + (i % 2) * 3); ctx.lineTo(d.x + 12 + i * 8, by - 6 - (i % 2) * 4); }
+            ctx.stroke();
+            if (d.locked) {
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) { ctx.moveTo(d.x + 3 + i * 10, by - 1); ctx.lineTo(d.x + 3 + i * 10, by - 46); }
+                ctx.moveTo(d.x, by - 46); ctx.lineTo(d.x + d.w, by - 46); ctx.stroke();
+                ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.roundRect(cx - 7, by - 30, 14, 12, 3); ctx.fill();
+            }
+            ctx.restore();
+        }
+        // 주인공 병아리
+        function drawChick() {
+            const cx = player.x + player.w / 2, by = gravityDir === 1 ? player.y + player.h : player.y;
+            const air = !player.onGround, bob = Math.abs(Math.sin(player.walkPhase)) * 2.5;
+            ctx.save();
+            ctx.translate(cx, by);
+            ctx.scale(player.facing, gravityDir);
+            // 다리
+            ctx.strokeStyle = '#f08a24'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+            const s = air ? 4 : Math.sin(player.walkPhase) * 5;
+            ctx.beginPath(); ctx.moveTo(-4, -7); ctx.lineTo(-4 - s, -1); ctx.lineTo(-s, -1); ctx.moveTo(4, -7); ctx.lineTo(4 + s, -1); ctx.lineTo(8 + s, -1); ctx.stroke();
+            ctx.translate(0, -bob);
+            // 몸통
+            ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#b97a08'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.ellipse(0, -18, 12.5, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff1b0';
+            ctx.beginPath(); ctx.ellipse(3, -13, 7, 6, 0, 0, Math.PI * 2); ctx.fill();
+            // 머리깃
+            ctx.strokeStyle = '#b97a08'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-1, -30); ctx.lineTo(-5, -34); ctx.moveTo(1, -31); ctx.lineTo(1, -35); ctx.stroke();
+            // 날개: 뛰면 파닥임
+            ctx.fillStyle = '#f5b81c';
+            ctx.save(); ctx.translate(-5, -17); ctx.rotate(air ? -0.9 + Math.sin(stageTime * 38) * 0.6 : 0.25);
+            ctx.beginPath(); ctx.ellipse(-3, 1, 7.5, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+            // 부리와 겁먹은 눈
+            ctx.fillStyle = '#ff8c2e';
+            ctx.beginPath(); ctx.moveTo(10, -21); ctx.lineTo(18, -18); ctx.lineTo(10, -15); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(5, -22, 5, 0, 7); ctx.fill();
+            ctx.fillStyle = '#17202a'; ctx.beginPath(); ctx.arc(6.5, -22, air ? 1.7 : 2.4, 0, 7); ctx.fill();
+            if (air) { ctx.fillStyle = '#5cc8f2'; ctx.beginPath(); ctx.ellipse(-10, -30, 2, 3.4, 0.5, 0, 7); ctx.fill(); }
+            ctx.restore();
+        }
+
+        function render() {
+            const w = canvas.width, h = canvas.height;
+            const t = lv.theme;
+            ctx.save();
+            ctx.scale(w / LOGICAL_W, h / LOGICAL_H);
+
+            if (screenShake > 0) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+            }
+
+            // 배경 그라데이션
+            const bg = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+            bg.addColorStop(0, t.bgTop);
+            bg.addColorStop(1, t.bgBot);
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+            drawScenery(t);
+
+            // 중력 반전 존
+            for (const z of lv.gravityZones) {
+                ctx.fillStyle = 'rgba(45, 212, 191, 0.16)';
+                ctx.fillRect(z.x, 0, z.w, LOGICAL_H);
+                ctx.strokeStyle = 'rgba(20, 184, 166, 0.45)';
+                ctx.setLineDash([6, 6]);
+                ctx.strokeRect(z.x, 2, z.w, LOGICAL_H - 4);
+                ctx.setLineDash([]);
+            }
+
+            // 좌우 반전 존
+            for (const z of lv.invertZones) {
+                ctx.fillStyle = 'rgba(168, 85, 247, 0.16)';
+                ctx.fillRect(z.x, 0, z.w, LOGICAL_H);
+                ctx.strokeStyle = 'rgba(147, 51, 234, 0.5)';
+                ctx.setLineDash([6, 6]);
+                ctx.strokeRect(z.x, 2, z.w, LOGICAL_H - 4);
+                ctx.setLineDash([]);
+            }
+
+            // 빙판 구역 표시
+            for (const z of lv.iceZones) {
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.65)';
+                ctx.fillRect(z.x, z.y ?? 434, z.w, 8);
+            }
+
+            // 컨베이어 벨트
+            for (const c of lv.conveyors) {
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(c.x, c.y, c.w, c.h);
+                ctx.fillStyle = '#facc15';
+                const off = (stageTime * c.speed) % 24;
+                for (let x = c.x - 24; x < c.x + c.w + 24; x += 24) {
+                    const bx = x + off;
+                    if (bx >= c.x && bx <= c.x + c.w - 8) {
+                        ctx.fillRect(bx, c.y + 2, 8, c.h - 4);
+                    }
+                }
+            }
+
+            // 돌풍 시각화
+            if (lv.wind && Math.abs(currentWind) > 25) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+                ctx.lineWidth = 2;
+                const dir = Math.sign(currentWind);
+                for (let i = 0; i < 8; i++) {
+                    const wy = 65 + i * 52;
+                    const wx = ((stageTime * currentWind * 2.2 + i * 130) % LOGICAL_W + LOGICAL_W) % LOGICAL_W;
+                    ctx.beginPath();
+                    ctx.moveTo(wx, wy);
+                    ctx.lineTo(wx + dir * 48, wy);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 배경 스테이지 워터마크 & 안내 텍스트
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(15, 60, 80, 0.13)';
+            ctx.font = 'bold 74px "Black Han Sans", sans-serif';
+            ctx.fillText(`STAGE ${currentStageNum}`, LOGICAL_W / 2, 108);
+
+            if (lv.bossMessage) {
+                ctx.fillStyle = '#ffd166';
+                ctx.font = 'bold 24px Jua, sans-serif';
+                ctx.fillText(lv.bossMessage, LOGICAL_W / 2, 155);
+            }
+            if (tauntTimer > 0 && tauntText) {
+                ctx.fillStyle = 'rgba(230, 57, 70, 0.9)';
+                ctx.font = 'bold 24px Jua, sans-serif';
+                ctx.fillText(tauntText, LOGICAL_W / 2, 190);
+            }
+
+            // 팝업 가시는 플랫폼 뒤에서 자연스럽게 솟아오르도록 먼저 렌더링
+            for (const s of lv.spikes) {
+                if (!s.triggered || (s.troll !== 'popup' && s.troll !== 'jumpPopup')) continue;
+                ctx.fillStyle = t.spike;
+                ctx.beginPath();
+                if (s.dir === 'up') {
+                    ctx.moveTo(s.x, s.y + s.h); ctx.lineTo(s.x + s.w / 2, s.y); ctx.lineTo(s.x + s.w, s.y + s.h);
+                } else {
+                    ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + s.w / 2, s.y + s.h); ctx.lineTo(s.x + s.w, s.y);
+                }
+                ctx.closePath(); ctx.fill();
+            }
+
+            // 움직이는 발판 이동 레일(트랙) 표시
+            for (const p of lv.platforms) {
+                if (p.troll !== 'moving') continue;
+                const x1 = p.minX + p.w / 2, y1 = p.minY + p.h / 2;
+                const x2 = p.maxX + p.w / 2, y2 = p.maxY + p.h / 2;
+                ctx.save();
+                ctx.strokeStyle = 'rgba(15, 40, 55, 0.4)';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([7, 6]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = '#0b2530';
+                ctx.beginPath(); ctx.arc(x1, y1, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(x2, y2, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
+            // 플랫폼
+            for (const p of lv.platforms) {
+                if (p.troll === 'invisible' && !p.revealed) continue;
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                const sx = p.state === 'shaking' ? (Math.random() - 0.5) * 4 : 0;
+                if (p.troll === 'jumpToggle') {
+                    ctx.fillStyle = p.toggleGroup === 1 ? '#e63946' : '#3b82f6';
+                    ctx.fillRect(p.x + sx, p.y, p.w, p.h);
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+                    ctx.strokeRect(p.x + sx + 2, p.y + 2, p.w - 4, p.h - 4);
+                } else {
+                    ctx.fillStyle = p.deadly ? '#7a1f1f' : (p.troll === 'moving' ? '#334155' : t.plat);
+                    ctx.fillRect(p.x + sx, p.y, p.w, p.h);
+                    ctx.fillStyle = p.deadly ? '#b53333' : (p.troll === 'moving' ? '#ffd166' : t.platHi);
+                    ctx.fillRect(p.x + sx, p.y, p.w, Math.min(7, p.h));
+                    if (!p.deadly && p.troll !== 'moving') drawGrass(p, sx, t);
+                    if (p.troll === 'moving') {
+                        ctx.fillStyle = '#ffd166';
+                        ctx.font = 'bold 12px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(p.vx !== 0 ? '◀ ▶' : '▲ ▼', p.x + p.w / 2, p.y + p.h - 4);
+                    }
+                }
+                ctx.restore();
+            }
+
+            // 신규: 주기적 레이저 빔
+            for (const l of lv.lasers) {
+                const cyc = (stageTime + l.phase) % l.period;
+                // 발사기 노즐
+                ctx.fillStyle = '#1f1612';
+                ctx.fillRect(l.x - 4, l.y, l.w + 8, 10);
+                if (cyc >= l.offTime && cyc < l.offTime + l.warnTime) {
+                    // 경고 점선
+                    ctx.save();
+                    ctx.strokeStyle = Math.floor(stageTime * 20) % 2 === 0 ? '#ffd166' : '#ef4444';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([8, 6]);
+                    ctx.beginPath();
+                    ctx.moveTo(l.x + l.w / 2, l.y); ctx.lineTo(l.x + l.w / 2, l.y + l.h);
+                    ctx.stroke();
+                    ctx.restore();
+                } else if (cyc >= l.offTime + l.warnTime) {
+                    // 레이저 발사
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
+                    ctx.fillRect(l.x, l.y, l.w, l.h);
+                    ctx.fillStyle = '#fff5f5';
+                    ctx.fillRect(l.x + l.w * 0.3, l.y, l.w * 0.4, l.h);
+                }
+            }
+
+            // 신규: 회전 화염봉
+            for (const fb of lv.firebars) {
+                ctx.fillStyle = '#2b1b12';
+                ctx.beginPath(); ctx.arc(fb.cx, fb.cy, 8, 0, Math.PI * 2); ctx.fill();
+                for (let i = 1; i <= fb.count; i++) {
+                    const bx = fb.cx + Math.cos(fb.angle) * (i * fb.spacing);
+                    const by = fb.cy + Math.sin(fb.angle) * (i * fb.spacing);
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath(); ctx.arc(bx, by, fb.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath(); ctx.arc(bx, by, fb.r * 0.5, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            // 신규: 대포 및 포탄
+            for (const cn of lv.cannons) {
+                ctx.fillStyle = '#1e1b18';
+                ctx.fillRect(cn.x, cn.y, cn.w, cn.h);
+                ctx.fillStyle = '#e63946';
+                ctx.fillRect(cn.x + (cn.dir > 0 ? cn.w - 6 : 0), cn.y + 6, 6, cn.h - 12);
+            }
+            for (const pr of lv.projectiles) {
+                ctx.fillStyle = '#180f0a';
+                ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath(); ctx.arc(pr.x - Math.sign(pr.vx) * 4, pr.y, pr.r * 0.55, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // 신규: 출렁이는 용암
+            if (lv.risingLava) {
+                const lavaY = lv.risingLava.baseY - Math.sin(stageTime * lv.risingLava.speed) * lv.risingLava.amp;
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.88)';
+                ctx.fillRect(0, lavaY, LOGICAL_W, LOGICAL_H - lavaY);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(0, lavaY, LOGICAL_W, 6);
+            }
+
+            // 점프대
+            for (const bp of lv.bouncePads) {
+                ctx.fillStyle = '#ffd166'; ctx.fillRect(bp.x, bp.y, bp.w, bp.h);
+                ctx.fillStyle = '#ff7a59'; ctx.fillRect(bp.x + 4, bp.y, bp.w - 8, 5);
+            }
+
+            // 포털
+            for (const pt of lv.portals) {
+                ctx.save();
+                ctx.fillStyle = pt.color;
+                ctx.globalAlpha = 0.78 + Math.sin(stageTime * 8) * 0.2;
+                ctx.beginPath();
+                ctx.ellipse(pt.x + pt.w / 2, pt.y + pt.h / 2, pt.w / 2, pt.h / 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(pt.x + pt.w / 2, pt.y + pt.h / 2, pt.w / 4, pt.h / 3, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 변형 스위치
+            for (const sw of lv.switches) {
+                ctx.fillStyle = sw.pressed ? '#22c55e' : '#ef4444';
+                ctx.fillRect(sw.x, sw.y + (sw.pressed ? 6 : 0), sw.w, sw.pressed ? 6 : sw.h);
+            }
+
+            // 열쇠
+            for (const k of lv.keys) {
+                if (k.collected) continue;
+                const bob = Math.sin(stageTime * 5) * 4;
+                ctx.fillStyle = '#ffd166';
+                ctx.beginPath(); ctx.arc(k.x + 10, k.y + 10 + bob, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillRect(k.x + 14, k.y + 7 + bob, 14, 6);
+                ctx.fillRect(k.x + 22, k.y + 13 + bob, 4, 5);
+            }
+
+            // 가시 (팝업 외 나머지 가시)
+            for (const s of lv.spikes) {
+                if (!s.triggered || s.troll === 'popup' || s.troll === 'jumpPopup') continue;
+                ctx.fillStyle = t.spike;
+                ctx.beginPath();
+                if (s.dir === 'up') {
+                    ctx.moveTo(s.x, s.y + s.h); ctx.lineTo(s.x + s.w / 2, s.y); ctx.lineTo(s.x + s.w, s.y + s.h);
+                } else {
+                    ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + s.w / 2, s.y + s.h); ctx.lineTo(s.x + s.w, s.y);
+                }
+                ctx.closePath(); ctx.fill();
+            }
+
+            // 톱날
+            for (const sw of lv.saws) {
+                ctx.save();
+                ctx.translate(sw.x, sw.y); ctx.rotate(sw.angle);
+                ctx.fillStyle = t.spike;
+                ctx.beginPath();
+                for (let i = 0; i < 16; i++) {
+                    const rad = i % 2 === 0 ? sw.r : sw.r * 0.65;
+                    const ang = (i * Math.PI) / 8;
+                    if (i === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                    else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                }
+                ctx.closePath(); ctx.fill();
+                ctx.fillStyle = t.accent; ctx.beginPath(); ctx.arc(0, 0, sw.r * 0.3, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
+            // 추격 가시 벽
+            if (lv.chasingWall) {
+                const cw = lv.chasingWall;
+                ctx.fillStyle = '#9e2a2b';
+                ctx.fillRect(cw.x, 0, cw.w, LOGICAL_H);
+                ctx.fillStyle = '#e63946';
+                for (let y = 0; y < LOGICAL_H; y += 24) {
+                    ctx.beginPath();
+                    const ex = cw.dir > 0 ? cw.x + cw.w : cw.x;
+                    ctx.moveTo(ex, y); ctx.lineTo(ex + cw.dir * 14, y + 12); ctx.lineTo(ex, y + 24);
+                    ctx.fill();
+                }
+            }
+
+            // 문
+            for (const fd of lv.fakeDoors) drawNest(fd, true);
+            drawNest(lv.door, false);
+
+            if (player.alive) drawChick();
+
+            // 파티클
+            for (const p of particles) {
+                ctx.globalAlpha = Math.max(0, p.life * 1.5);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            }
+            ctx.globalAlpha = 1;
+
+            // 암흑 스포트라이트 (Ch.13)
+            if (lv.darkness) {
+                const cx = player.x + player.w / 2;
+                const cy = player.y + player.h / 2;
+                const rad = ctx.createRadialGradient(cx, cy, 45, cx, cy, 175);
+                rad.addColorStop(0, 'rgba(0,0,0,0)');
+                rad.addColorStop(1, 'rgba(10, 6, 12, 0.94)');
+                ctx.fillStyle = rad;
+                ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+            }
+
+            if (flashAlpha > 0) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+                ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+            }
+            ctx.restore();
+        }
+
+        let lastTime = performance.now();
+        function loop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            update(dt);
+            render();
+            requestAnimationFrame(loop);
+        }
+
+        /* =========================================================
+           9. 스테이지 선택 모달 (1~200), 리더보드 & 엔딩
+           ========================================================= */
+        let selectedTabChapter = 0;
+        let resetConfirmPending = false;
+
+        function formatTime(sec) {
+            const s = Math.max(0, Math.floor(sec || 0));
+            const mins = String(Math.floor(s / 60)).padStart(2, '0');
+            const secs = String(s % 60).padStart(2, '0');
+            return `${mins}:${secs}`;
+        }
+
+        function calcRank(clearedCount, deaths) {
+            if (clearedCount < 200) return `${clearedCount}단계`;
+            if (deaths <= 30) return 'S+';
+            if (deaths <= 80) return 'S';
+            if (deaths <= 180) return 'A';
+            if (deaths <= 350) return 'B';
+            return 'C';
+        }
+
+        function updatePracticeNotice() {
+            const noticeEl = document.getElementById('practiceNotice');
+            if (!noticeEl) return;
+            if (saveData.practiceModeUsed) {
+                noticeEl.textContent = '🚫 연습 모드 사용됨 — 진행도 초기화 전까지 리더보드 등록 불가';
+                noticeEl.classList.add('locked');
+            } else {
+                noticeEl.textContent = '⚠️ 연습 모드를 켜면 진행도 초기화 전까지 리더보드 등록 불가';
+                noticeEl.classList.remove('locked');
+            }
+        }
+
+        function renderStageModal() {
+            const tabsEl = document.getElementById('chapterTabs');
+            const descEl = document.getElementById('chapterDesc');
+            const gridEl = document.getElementById('stageGrid');
+            document.getElementById('unlockAllToggle').checked = !!saveData.unlockAll;
+            updatePracticeNotice();
+
+            tabsEl.innerHTML = '';
+            CHAPTERS.forEach((ch, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'ch-tab' + (idx === selectedTabChapter ? ' active' : '');
+                btn.textContent = `Ch.${ch.id} (${idx * 10 + 1}~${idx * 10 + 10})`;
+                btn.onclick = () => { selectedTabChapter = idx; renderStageModal(); };
+                tabsEl.appendChild(btn);
+            });
+
+            const ch = CHAPTERS[selectedTabChapter];
+            descEl.textContent = `${ch.name} — ${ch.desc}`;
+
+            gridEl.innerHTML = '';
+            for (let i = 1; i <= 10; i++) {
+                const stNum = selectedTabChapter * 10 + i;
+                const unlocked = saveData.unlockAll || stNum <= saveData.unlockedStage;
+                const cleared = saveData.clearedStages.includes(stNum);
+
+                const btn = document.createElement('button');
+                btn.className = 'stage-btn' + (cleared ? ' cleared' : '') + (stNum === currentStageNum ? ' current' : '');
+                btn.disabled = !unlocked;
+                btn.innerHTML = `<div>${cleared ? '✓ ' : (unlocked ? '' : '🔒 ')}${stNum}단계</div><div class="sub">${getStageTitle(stNum)}</div>`;
+                btn.onclick = () => {
+                    sfx.init();
+                    closeStageModal();
+                    document.getElementById('startOverlay').classList.add('hidden');
+                    document.getElementById('winOverlay').classList.add('hidden');
+                    loadStage(stNum);
+                    gameState = 'playing';
+                };
+                gridEl.appendChild(btn);
+            }
+        }
+
+        function openStageModal() {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+            if (gameState !== 'modal' && gameState !== 'leaderboard') prevStateBeforeModal = gameState;
+            selectedTabChapter = Math.floor((currentStageNum - 1) / 10);
+            resetConfirmPending = false;
+            document.getElementById('resetSaveBtn').textContent = '초기화';
+            renderStageModal();
+            document.getElementById('stageModal').classList.remove('hidden');
+            gameState = 'modal';
+        }
+        function closeStageModal() {
+            document.getElementById('stageModal').classList.add('hidden');
+            if (gameState === 'modal') gameState = prevStateBeforeModal;
+        }
+        function toggleStageModal() {
+            if (gameState === 'modal') closeStageModal();
+            else openStageModal();
+        }
+
+        function renderLeaderboard(msgText = '') {
+            const regArea = document.getElementById('lbRegisterArea');
+            const msgEl = document.getElementById('lbMsg');
+            const listEl = document.getElementById('lbList');
+            msgEl.textContent = msgText;
+
+            const clearedCount = saveData.clearedStages.length;
+            const rankLabel = calcRank(clearedCount, saveData.totalDeaths);
+
+            if (saveData.practiceModeUsed) {
+                regArea.innerHTML = `
+                    <div class="lb-disabled-box">
+                        🚫 <strong>연습 모드가 활성화되었던 기록입니다.</strong><br>
+                        스테이지 선택 메뉴에서 <strong>[초기화]</strong>를 진행하기 전까지 리더보드에 등록할 수 없습니다.
+                    </div>
+                `;
+            } else {
+                regArea.innerHTML = `
+                    <div class="lb-form">
+                        <div class="lb-summary">현재 기록: 클리어 <strong>${clearedCount} / 200</strong> · 실패 <strong>${saveData.totalDeaths}회</strong> · 시간 <strong>${formatTime(totalTime)}</strong> · 랭크 <strong>${rankLabel}</strong></div>
+                        <input type="text" id="lbNameInput" class="lb-input" maxlength="12" placeholder="닉네임 입력 (최대 12자)">
+                        <button class="btn btn-accent" id="lbSubmitBtn">기록 등록</button>
+                    </div>
+                `;
+                document.getElementById('lbSubmitBtn').onclick = submitLeaderboardRecord;
+                document.getElementById('lbNameInput').addEventListener('keydown', (e) => {
+                    e.stopPropagation();
+                    if (e.key === 'Enter') submitLeaderboardRecord();
+                });
+            }
+
+            const entries = loadLeaderboard();
+            listEl.innerHTML = '';
+            if (entries.length === 0) {
+                listEl.innerHTML = `<div class="lb-empty">아직 등록된 기록이 없습니다. 첫 번째 주인공이 되어 보세요! 🐥</div>`;
+                return;
+            }
+            entries.forEach((item, idx) => {
+                const row = document.createElement('div');
+                const topCls = idx === 0 ? ' top1' : (idx === 1 ? ' top2' : (idx === 2 ? ' top3' : ''));
+                row.className = 'lb-row' + topCls;
+                const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : `${idx + 1}`));
+                const safeName = String(item.name || '익명').replace(/[<>&"]/g, '');
+                row.innerHTML = `
+                    <div>${medal}</div>
+                    <div class="lb-name">${safeName}</div>
+                    <div>${item.cleared} / 200</div>
+                    <div>${item.deaths}회</div>
+                    <div>${formatTime(item.time)}</div>
+                    <div><strong>${item.rank}</strong></div>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        function submitLeaderboardRecord() {
+            if (saveData.practiceModeUsed) {
+                renderLeaderboard('연습 모드 사용 기록은 초기화 전까지 등록할 수 없습니다.');
+                return;
+            }
+            const clearedCount = saveData.clearedStages.length;
+            if (clearedCount === 0) {
+                renderLeaderboard('최소 1개 이상의 스테이지를 클리어한 후 등록할 수 있습니다.');
+                return;
+            }
+            const input = document.getElementById('lbNameInput');
+            const name = (input ? input.value.trim() : '') || '무명의 도전자';
+            const entries = loadLeaderboard();
+            entries.push({
+                name: name.slice(0, 12),
+                cleared: clearedCount,
+                deaths: saveData.totalDeaths,
+                time: Math.floor(totalTime),
+                rank: calcRank(clearedCount, saveData.totalDeaths),
+                createdAt: Date.now()
+            });
+            entries.sort((a, b) => {
+                if (b.cleared !== a.cleared) return b.cleared - a.cleared;
+                if (a.deaths !== b.deaths) return a.deaths - b.deaths;
+                return a.time - b.time;
+            });
+            writeLeaderboard(entries.slice(0, 30));
+            sfx.play('clear');
+            renderLeaderboard(`✅ "${name.slice(0, 12)}" 기록이 리더보드에 등록되었습니다!`);
+        }
+
+        function openLeaderboardModal() {
+            document.getElementById('stageModal').classList.add('hidden');
+            if (gameState !== 'modal' && gameState !== 'leaderboard') prevStateBeforeModal = gameState;
+            renderLeaderboard();
+            document.getElementById('leaderboardModal').classList.remove('hidden');
+            gameState = 'leaderboard';
+        }
+        function closeLeaderboardModal() {
+            document.getElementById('leaderboardModal').classList.add('hidden');
+            if (gameState === 'leaderboard') gameState = prevStateBeforeModal;
+        }
+
+        function showWinScreen() {
+            gameState = 'win';
+            const d = saveData.totalDeaths;
+            const rank = calcRank(200, d);
+            document.getElementById('winRank').textContent = `RANK ${rank}`;
+            const practiceWarn = saveData.practiceModeUsed
+                ? '<br><span style="color:#ff9999;font-size:0.9rem;">(연습 모드 사용으로 리더보드 등록 불가 — 초기화 후 도전하세요!)</span>'
+                : '';
+            document.getElementById('winStats').innerHTML = `함정 200개를 모두 지나 집에 도착했습니다!<br>총 실패 횟수: <strong>${d}회</strong> · 클리어 시간: <strong>${formatTime(totalTime)}</strong>${practiceWarn}`;
+            document.getElementById('winOverlay').classList.remove('hidden');
+        }
+
+        /* =========================================================
+           10. UI 버튼 이벤트
+           ========================================================= */
+        document.getElementById('startBtn').onclick = () => {
+            sfx.init();
+            document.getElementById('startOverlay').classList.add('hidden');
+            loadStage(currentStageNum);
+            gameState = 'playing';
+        };
+        document.getElementById('startSelectBtn').onclick = () => { sfx.init(); openStageModal(); };
+        document.getElementById('leaderboardBtn').onclick = () => {
+            sfx.init();
+            if (gameState === 'leaderboard') closeLeaderboardModal();
+            else openLeaderboardModal();
+        };
+        document.getElementById('closeLeaderboardBtn').onclick = closeLeaderboardModal;
+        document.getElementById('winLeaderboardBtn').onclick = () => { sfx.init(); openLeaderboardModal(); };
+        document.getElementById('stageSelectBtn').onclick = () => { sfx.init(); toggleStageModal(); };
+        document.getElementById('closeModalBtn').onclick = closeStageModal;
+        document.getElementById('unlockAllToggle').onchange = (e) => {
+            saveData.unlockAll = e.target.checked;
+            if (e.target.checked) saveData.practiceModeUsed = true;
+            writeSave();
+            renderStageModal();
+        };
+        document.getElementById('resetSaveBtn').onclick = (e) => {
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                e.target.textContent = '정말 초기화?';
+                return;
+            }
+            resetConfirmPending = false;
+            e.target.textContent = '초기화';
+            saveData = { ...DEFAULT_SAVE, clearedStages: [] };
+            totalTime = 0;
+            writeSave();
+            loadStage(1);
+            renderStageModal();
+        };
+        document.getElementById('restartBtn').onclick = () => { sfx.init(); if (gameState === 'playing') restartStage(false); };
+        document.getElementById('muteBtn').onclick = (e) => {
+            sfx.init(); sfx.muted = !sfx.muted;
+            e.target.textContent = sfx.muted ? '🔇 음소거' : '🔊 소리';
+        };
+        document.getElementById('playAgainBtn').onclick = () => {
+            sfx.init();
+            document.getElementById('winOverlay').classList.add('hidden');
+            loadStage(1);
+            gameState = 'playing';
+        };
+        document.getElementById('winSelectBtn').onclick = () => { sfx.init(); openStageModal(); };
+
+        window.onload = () => {
+            resizeCanvas();
+            loadStage(currentStageNum);
+            lastTime = performance.now();
+            requestAnimationFrame(loop);
+        };
+    </script>
+<!-- PLAY ARCADE LAB: 모음 사이트로 돌아가기 (한 번 누르면 펼쳐지고, 한 번 더 누르면 이동) -->
+<a id="palBack" href="../" aria-label="PLAY ARCADE LAB 게임 더 보기"><span class="pal-i" aria-hidden="true">&#8249;</span><span class="pal-t">게임 더 보기</span></a>
+<style>
+#palBack{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;align-items:center;height:48px;min-width:20px;padding:0 5px;box-sizing:border-box;border-radius:0 12px 12px 0;background:#4f46e5;color:#fff;font:700 14px/1 system-ui,-apple-system,"Malgun Gothic",sans-serif;text-decoration:none;opacity:.6;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#palBack .pal-i{font-size:20px}
+#palBack .pal-t{display:none;margin-left:8px;white-space:nowrap}
+#palBack.open,#palBack:focus-visible{opacity:1;padding:0 14px 0 10px}
+#palBack.open .pal-t,#palBack:focus-visible .pal-t{display:inline}
+#palBack:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (hover:hover){#palBack:hover{opacity:1}}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('palBack'),t=0;
+  function close(){a.classList.remove('open');a.blur();}
+  ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','keydown'].forEach(function(n){a.addEventListener(n,function(e){e.stopPropagation();},{passive:true});});
+  a.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(a.classList.contains('open')||e.detail===0)return;
+    e.preventDefault();a.classList.add('open');
+    clearTimeout(t);t=setTimeout(close,4000);
+  });
+})();
+</script>
+</body>
+</html>
