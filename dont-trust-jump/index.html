@@ -472,13 +472,24 @@
             background: #1f8a8a;
             font-size: 1.18rem;
         }
-        @media (min-width: 900px) and (pointer: fine) {
-            .mobile-controls { opacity: 0.42; }
-            .mobile-controls:hover { opacity: 1; }
-        }
         /* 메뉴 목록은 손가락으로 넘길 수 있게 */
         .stage-grid, .stage-grid *, .lb-list, .lb-list *, .chapter-tabs, .chapter-tabs * { touch-action: pan-y; }
-        @media (min-width: 900px) and (pointer: fine) { .mobile-controls { display: none; } }
+        /* 버튼은 터치가 되는 기기면 항상 보임. 키보드를 쓰면 숨기고, 화면을 만지면 다시 나옴 */
+        .mobile-controls { display: none; }
+        body.touch .mobile-controls { display: flex; }
+        body.touch .hint-bar { display: none; }
+        /* 태블릿을 가로로 들었을 때: 버튼을 화면 아래 양쪽에 겹쳐 놓음 */
+        @media (min-height: 521px) and (orientation: landscape) {
+            body.touch { overflow: hidden; }
+            body.touch .game-wrapper { max-width: min(100vw, calc((100vh - 130px) * 16 / 9)); max-width: min(100vw, calc((100dvh - 130px) * 16 / 9)); }
+            body.touch .mobile-controls { position: fixed; left: 0; right: 0; bottom: 18px; padding: 0 28px; z-index: 10; opacity: .82; pointer-events: none; }
+            body.touch .touch-btn { width: 92px; height: 78px; pointer-events: auto; }
+            body.touch .touch-jump { width: 136px; font-size: 1.4rem; }
+        }
+        @media (min-width: 641px) and (orientation: portrait) {
+            body.touch .touch-btn { width: 104px; height: 88px; }
+            body.touch .touch-jump { width: 160px; font-size: 1.5rem; }
+        }
         @media (max-width: 640px) {
             .game-wrapper { padding: 8px 8px; }
             .hud { padding: 6px 8px; gap: 6px; border-radius: 12px; }
@@ -1402,7 +1413,12 @@
            ========================================================= */
         const keys = { left: false, right: false, jumpPressed: false, jumpHeld: false };
 
+        // 아이패드는 자신을 컴퓨터라고 알리기도 해서, 터치가 되는지로 판단함
+        const useTouch = on => { document.body.classList.toggle('touch', on); resizeCanvas(); };
+        if (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) useTouch(true);
+        window.addEventListener('touchstart', () => { if (!document.body.classList.contains('touch')) useTouch(true); }, { passive: true, capture: true });
         window.addEventListener('keydown', (e) => {
+            if (e.key.startsWith('Arrow') && document.body.classList.contains('touch')) useTouch(false);
             if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'Space', ' '].includes(e.key)) e.preventDefault();
             sfx.init();
             const k = e.key.toLowerCase();
