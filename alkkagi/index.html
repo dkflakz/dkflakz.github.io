@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>전통 알까기 · 바둑 &amp; 장기 | 무료 알까기 웹게임</title>
+  <meta name="description" content="바둑판과 장기판에서 알을 튕겨 상대 알을 밀어내는 무료 알까기 웹게임. AI 3단계 대전과 2인용 대전을 설치 없이 바로 즐기세요." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="PLAY ARCADE LAB" />
+  <meta property="og:title" content="전통 알까기 · 바둑 &amp; 장기 | 무료 알까기 웹게임" />
+  <meta property="og:description" content="바둑판과 장기판에서 알을 튕겨 상대 알을 밀어내는 무료 알까기 웹게임. AI 3단계 대전과 2인용 대전을 설치 없이 바로 즐기세요." />
+  <meta property="og:url" content="https://dkflakz.github.io/alkkagi/" />
+  <meta property="og:image" content="https://dkflakz.github.io/assets/thumbs/alkkagi.webp" />
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 50% 35%, #f6efe3 0%, #e1d0b5 100%);
+      --hud-bg: rgba(255, 250, 240, 0.86);
+      --hud-border: rgba(139, 94, 52, 0.28);
+      --text-main: #2b1d12;
+      --text-sub: #6b4e34;
+      --btn-bg: rgba(139, 94, 52, 0.11);
+      --btn-hover: rgba(139, 94, 52, 0.22);
+      --accent: #7c4a1e;
+      --accent-hover: #633814;
+      --accent-text: #fff8ee;
+      --modal-bg: #fcf7ee;
+      --shadow-color: rgba(43, 29, 18, 0.24);
+      --chip-active-bg: #7c4a1e;
+      --chip-active-text: #fff8ee;
+    }
+
+    body.dark {
+      --bg-gradient: radial-gradient(circle at 50% 35%, #2b241f 0%, #14100d 100%);
+      --hud-bg: rgba(34, 28, 24, 0.9);
+      --hud-border: rgba(212, 163, 115, 0.25);
+      --text-main: #f3e8d8;
+      --text-sub: #c4ab90;
+      --btn-bg: rgba(212, 163, 115, 0.14);
+      --btn-hover: rgba(212, 163, 115, 0.26);
+      --accent: #b87b3e;
+      --accent-hover: #a06830;
+      --accent-text: #1c140e;
+      --modal-bg: #231d19;
+      --shadow-color: rgba(0, 0, 0, 0.65);
+      --chip-active-bg: #c98c4d;
+      --chip-active-text: #1b130c;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      transition: background 0.3s ease, color 0.3s ease;
+      touch-action: none;
+    }
+
+    .serif-kr {
+      font-family: "Batang", "Gungsuh", "AppleMyungjo", "Noto Serif KR", Georgia, serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 상단 HUD */
+    header {
+      width: 100%;
+      max-width: 960px;
+      padding: 8px 12px 4px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .hud-panel {
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 4px 16px var(--shadow-color);
+      border-radius: 16px;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .team-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      transition: all 0.2s ease;
+      opacity: 0.72;
+    }
+
+    .team-badge.active {
+      opacity: 1;
+      border-color: rgba(184, 123, 62, 0.75);
+      background: rgba(184, 123, 62, 0.14);
+      transform: scale(1.03);
+    }
+
+    .team-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .team-dot.oct {
+      border-radius: 3px;
+      transform: rotate(22.5deg);
+      width: 12px;
+      height: 12px;
+    }
+
+    .team-label {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .team-count {
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.1;
+      padding: 0 4px;
+    }
+
+    .round-txt {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.7;
+    }
+
+    .score-txt {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 보드 전환 세그먼트 */
+    .board-switch {
+      display: inline-flex;
+      background: var(--btn-bg);
+      border: 1px solid var(--hud-border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .board-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .board-tab.active {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    /* 아이콘 버튼 */
+    .icon-btn {
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid var(--hud-border);
+      border-radius: 10px;
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* 메인 캔버스 */
+    main {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 8px;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .turn-pill {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 3px 10px var(--shadow-color);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 15;
+      white-space: nowrap;
+    }
+
+    .toast-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 25;
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      18% { opacity: 1; transform: translate(-50%, -10px) scale(1.08); }
+      80% { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+    }
+
+    .toast-msg {
+      position: absolute;
+      left: 50%;
+      top: 36%;
+      font-size: clamp(22px, 5vw, 38px);
+      font-weight: 900;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+      animation: toastPop 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      white-space: nowrap;
+    }
+
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 0 12px 8px;
+      font-size: 11px;
+      opacity: 0.72;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--modal-bg);
+      border: 1px solid var(--hud-border);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 24px 60px var(--shadow-color);
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.78;
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .choice-btn {
+      border: 1px solid var(--hud-border);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 9px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .choice-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .choice-btn.active {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-text);
+      border-color: transparent;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 18px;
+      border: none;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--accent);
+      color: var(--accent-text);
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      transition: all 0.16s ease;
+      font-family: inherit;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      border: 1px solid var(--hud-border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--btn-bg);
+      color: var(--text-main);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      opacity: 0.92;
+    }
+
+    .rules-list li {
+      margin-bottom: 6px;
+    }
+
+    .result-center {
+      text-align: center;
+    }
+
+    .result-icon {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: rgba(184, 123, 62, 0.16);
+      border: 1px solid var(--hud-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 520px) {
+      header { padding: 6px 8px 2px; }
+      .hud-panel { padding: 5px 8px; gap: 6px; }
+      .board-tab { padding: 4px 8px; font-size: 11px; }
+      .icon-btn { width: 30px; height: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 HUD -->
+  <header>
+    <div class="hud-panel">
+      <!-- 좌측: 남은 알 & 점수 -->
+      <div class="hud-group">
+        <div id="badge-p1" class="team-badge active">
+          <span id="dot-p1" class="team-dot" style="background: radial-gradient(circle at 30% 30%, #666, #0a0a0a);"></span>
+          <span id="name-p1" class="team-label">흑</span>
+          <span id="count-p1" class="team-count">7</span>
+        </div>
+
+        <div class="score-box">
+          <span id="hud-round" class="round-txt">제 1국</span>
+          <span id="hud-score" class="score-txt">0 : 0</span>
+        </div>
+
+        <div id="badge-p2" class="team-badge">
+          <span id="dot-p2" class="team-dot" style="background: radial-gradient(circle at 30% 30%, #fff, #cfcfcf); border: 1px solid #999;"></span>
+          <span id="name-p2" class="team-label">백</span>
+          <span id="count-p2" class="team-count">7</span>
+        </div>
+      </div>
+
+      <!-- 중앙: 보드 즉시 전환 -->
+      <div class="board-switch" role="tablist" aria-label="보드 모드 선택">
+        <button id="tab-baduk" class="board-tab active" data-board="baduk" role="tab" aria-selected="true">바둑판</button>
+        <button id="tab-janggi" class="board-tab" data-board="janggi" role="tab" aria-selected="false">장기판</button>
+      </div>
+
+      <!-- 우측: 컨트롤 버튼 -->
+      <div class="hud-group">
+        <button id="btn-rules" class="icon-btn" title="규칙 안내" aria-label="규칙 안내">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" title="대국 설정" aria-label="대국 설정">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+        <button id="btn-sound" class="icon-btn" title="음소거 토글" aria-label="사운드">
+          <svg id="icon-sound-on" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          <svg id="icon-sound-off" class="hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+        </button>
+        <button id="btn-theme" class="icon-btn" title="다크/라이트 테마" aria-label="테마">
+          <svg id="icon-theme-dark" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          <svg id="icon-theme-light" class="hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        </button>
+        <button id="btn-restart" class="icon-btn" title="다시 시작" aria-label="재시작">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 캔버스 -->
+  <main id="canvas-wrapper">
+    <div id="turn-pill" class="turn-pill">
+      <span id="turn-dot" class="team-dot" style="width:10px;height:10px;background:#111;"></span>
+      <span id="turn-text">흑돌 차례</span>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div id="toast-layer" class="toast-layer"></div>
+  </main>
+
+  <footer>
+    자신의 알을 뒤로 당겨 놓으면 발사 · 알 바로 위에서 놓으면 취소됩니다
+  </footer>
+
+  <!-- 시작 / 설정 모달 -->
+  <div id="modal-start" class="modal-backdrop open">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title serif-kr">전통 알까기</h2>
+        <button id="close-start" class="icon-btn" aria-label="닫기">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <span class="section-label">보드 종류</span>
+      <div class="btn-grid-2">
+        <button class="choice-btn active" data-cfg-board="baduk">바둑판 (19×19)</button>
+        <button class="choice-btn" data-cfg-board="janggi">장기판 (9×10)</button>
+      </div>
+
+      <span class="section-label">대전 모드</span>
+      <div class="btn-grid-2">
+        <button class="choice-btn active" data-cfg-mode="ai">1인용 vs AI</button>
+        <button class="choice-btn" data-cfg-mode="pvp">2인용 대전</button>
+      </div>
+
+      <div id="diff-wrap">
+        <span class="section-label">AI 난이도</span>
+        <div class="btn-grid-3">
+          <button class="choice-btn" data-cfg-diff="easy">쉬움</button>
+          <button class="choice-btn active" data-cfg-diff="normal">보통</button>
+          <button class="choice-btn" data-cfg-diff="hard">어려움</button>
+        </div>
+      </div>
+
+      <span class="section-label">진형 프리셋</span>
+      <div id="form-baduk-wrap" class="btn-grid-4">
+        <button class="choice-btn active" data-cfg-bform="basic">기본 대치</button>
+        <button class="choice-btn" data-cfg-bform="crane">학익진</button>
+        <button class="choice-btn" data-cfg-bform="dense">밀집진</button>
+        <button class="choice-btn" data-cfg-bform="spread">산개진</button>
+      </div>
+      <div id="form-janggi-wrap" class="btn-grid-3 hidden">
+        <button class="choice-btn active" data-cfg-jform="standard">정통 배치</button>
+        <button class="choice-btn" data-cfg-jform="front">전면 대치</button>
+        <button class="choice-btn" data-cfg-jform="brawl">난전</button>
+      </div>
+
+      <button id="btn-start-game" class="primary-btn">대국 시작하기</button>
+    </div>
+  </div>
+
+  <!-- 규칙 모달 -->
+  <div id="modal-rules" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title serif-kr">알까기 규칙</h2>
+        <button id="close-rules" class="icon-btn" aria-label="닫기">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <ul class="rules-list">
+        <li><b>조작법:</b> 내 알을 클릭하거나 터치해 뒤로 당기면 예상 방향 점선과 원형 파워 게이지가 표시됩니다. 알 위에서 놓으면 취소됩니다.</li>
+        <li><b>바둑판 모드:</b> 모든 돌의 크기와 질량이 동일하며 맑고 경쾌한 충돌음이 납니다.</li>
+        <li><b>장기판 모드:</b> 팔각형 나무 장기알(초·한)로 대전합니다. <b>왕(楚/漢)</b>은 가장 무거워 잘 밀리지 않고, <b>차/포/마/상</b>은 중간, <b>사/졸/병</b>은 가볍고 빠르게 날아갑니다.</li>
+        <li><b>승리 조건:</b> 상대방의 모든 알을 판 밖으로 떨어뜨리면 승리합니다. 동시에 0:0이 되면 무승부입니다.</li>
+      </ul>
+      <button id="ok-rules" class="primary-btn">확인</button>
+    </div>
+  </div>
+
+  <!-- 승패 결과 모달 -->
+  <div id="modal-result" class="modal-backdrop">
+    <div class="modal-card result-center">
+      <div id="result-icon" class="result-icon">🏆</div>
+      <h2 id="result-title" class="modal-title serif-kr">흑돌 승리!</h2>
+      <p id="result-desc" style="font-size:13px;opacity:0.82;margin:6px 0 0;">멋진 샷으로 대국을 마무리했습니다.</p>
+      <div class="result-actions">
+        <button id="result-settings" class="secondary-btn">설정 변경</button>
+        <button id="result-rematch" class="primary-btn" style="margin-top:0;">한 판 더!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Web Audio API 프로시저럴 사운드 엔진
+     * 바둑돌(맑은 '딱!')과 장기알(묵직한 나무 '톡!/탁!') 사운드를 분리 합성합니다.
+     */
+    const SoundEngine = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function unlock() {
+        ensureContext();
+      }
+
+      function setEnabled(v) {
+        enabled = v;
+      }
+
+      function makeNoiseBuffer(c, duration) {
+        const size = Math.max(1, Math.floor(c.sampleRate * duration));
+        const buf = c.createBuffer(1, size, c.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < size; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (size * 0.24));
+        }
+        return buf;
+      }
+
+      function playFlick(power = 0.7, board = 'baduk') {
+        if (!enabled) return;
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime;
+        const p = Math.min(1, Math.max(0.1, power));
+
+        if (board === 'baduk') {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(540 + p * 280, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.065);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.16 + p * 0.16, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else {
+          // 장기알 발사: 손가락으로 나무알을 톡 미는 저중음
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240 + p * 120, now);
+          osc.frequency.exponentialRampToValueAtTime(85, now + 0.085);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.2 + p * 0.16, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.095);
+        }
+
+        const noise = c.createBufferSource();
+        noise.buffer = makeNoiseBuffer(c, board === 'baduk' ? 0.025 : 0.04);
+        const filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = board === 'baduk' ? 1900 + p * 700 : 720 + p * 350;
+        filter.Q.value = board === 'baduk' ? 2.2 : 1.5;
+        const nGain = c.createGain();
+        nGain.gain.setValueAtTime(0.15 * (0.45 + p * 0.55), now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(c.destination);
+        noise.start(now);
+      }
+
+      function playClack(intensity = 0.5, board = 'baduk', massAvg = 1) {
+        if (!enabled) return;
+        const c = ensureContext();
+        if (!c) return;
+        const clamped = Math.min(1, Math.max(0.08, intensity));
+        const now = c.currentTime;
+
+        if (board === 'baduk') {
+          // 맑고 경쾌한 유리/돌 '딱!'
+          const freqs = [1180 + Math.random() * 190, 2440 + Math.random() * 340];
+          freqs.forEach((f, idx) => {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = idx === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.58, now + 0.045);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(clamped * (idx === 0 ? 0.22 : 0.11), now + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.06);
+          });
+        } else {
+          // 장기알 묵직한 나무 '톡!/탁!' (질량이 클수록 더 낮은 공명)
+          const pitchScale = Math.max(0.72, Math.min(1.18, 1.12 / Math.sqrt(massAvg)));
+          const freqs = [(340 + Math.random() * 60) * pitchScale, (690 + Math.random() * 110) * pitchScale];
+          freqs.forEach((f, idx) => {
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = idx === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.45, now + 0.075);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(clamped * (idx === 0 ? 0.26 : 0.12), now + 0.003);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          });
+
+          const noise = c.createBufferSource();
+          noise.buffer = makeNoiseBuffer(c, 0.035);
+          const filter = c.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 620 * pitchScale;
+          filter.Q.value = 1.6;
+          const nGain = c.createGain();
+          nGain.gain.setValueAtTime(clamped * 0.18, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(c.destination);
+          noise.start(now);
+        }
+      }
+
+      function playFall() {
+        if (!enabled) return;
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(98, now + 0.28);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+
+      function playFanfare(type = 'win') {
+        if (!enabled) return;
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime;
+        let notes = [523.25, 659.25, 783.99, 1046.5];
+        if (type === 'lose') notes = [392.0, 349.23, 329.63, 261.63];
+        if (type === 'draw') notes = [440, 440, 493.88];
+
+        notes.forEach((freq, i) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          const t = now + i * 0.11;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t);
+          osc.stop(t + 0.4);
+        });
+      }
+
+      return { unlock, setEnabled, playFlick, playClack, playFall, playFanfare };
+    })();
+
+    /**
+     * 통합 전통 알까기 엔진 (바둑판 + 장기판)
+     */
+    const AlkkagiApp = (() => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = document.getElementById('canvas-wrapper');
+      const toastLayer = document.getElementById('toast-layer');
+
+      // 물리 공통 상수
+      const SUBSTEPS = 6;
+      const RESTITUTION = 0.92;
+      const STOP_SPEED = 0.14;
+      const MAX_LAUNCH_SPEED = 24.5;
+      const MAX_DRAG_DIST = 165;
+
+      // 보드별 논리 규격
+      const BOARD_SPECS = {
+        baduk: {
+          w: 1000,
+          h: 1000,
+          margin: 68,
+          friction: 0.981,
+          stoneRadius: 23.5
+        },
+        janggi: {
+          w: 940,
+          h: 1020,
+          margin: 64,
+          friction: 0.976, // 나무 장기알은 약간 더 묵직한 마찰
+          stoneRadius: 28
+        }
+      };
+
+      // 장기알 기물 스펙 (크기/질량 차등)
+      const JANGGI_TYPES = {
+        king:    { r: 34, mass: 2.35, label: { p1: '楚', p2: '漢' } },
+        chariot: { r: 27, mass: 1.38, label: { p1: '車', p2: '車' } },
+        cannon:  { r: 27, mass: 1.28, label: { p1: '包', p2: '包' } },
+        horse:   { r: 26.5, mass: 1.22, label: { p1: '馬', p2: '馬' } },
+        elephant:{ r: 27, mass: 1.32, label: { p1: '象', p2: '象' } },
+        guard:   { r: 22.5, mass: 0.92, label: { p1: '士', p2: '士' } },
+        pawn:    { r: 21.5, mass: 0.80, label: { p1: '卒', p2: '兵' } }
+      };
+
+      // 오프스크린 보드 텍스처 캐시
+      const boardCache = {
+        baduk: document.createElement('canvas'),
+        janggi: document.createElement('canvas'),
+        badukReady: false,
+        janggiReady: false
+      };
+
+      // 설정
+      const config = {
+        board: 'baduk',         // 'baduk' | 'janggi'
+        mode: 'ai',             // 'ai' | 'pvp'
+        difficulty: 'normal',   // 'easy' | 'normal' | 'hard'
+        badukForm: 'basic',     // 'basic' | 'crane' | 'dense' | 'spread'
+        janggiForm: 'standard'  // 'standard' | 'front' | 'brawl'
+      };
+
+      // 실시간 상태
+      const state = {
+        round: 1,
+        winsP1: 0,
+        winsP2: 0,
+        turn: 'p1', // 'p1'(흑 / 초) | 'p2'(백 / 한)
+        phase: 'aiming', // 'aiming' | 'moving' | 'ai_thinking' | 'gameover'
+        stones: [],
+        fallingStones: [],
+        particles: [],
+        shotFallenEnemy: 0,
+        shotFallenSelf: 0,
+        screenShake: 0,
+        aiAimPreview: null,
+        drag: {
+          active: false,
+          stone: null,
+          pointerId: null,
+          curX: 0,
+          curY: 0
+        },
+        soundOn: true,
+        darkMode: false
+      };
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let renderScale = 1;
+      let aiTimer = null;
+      let animId = null;
+
+      function getSpec() {
+        return BOARD_SPECS[config.board];
+      }
+
+      function getBoardRect() {
+        const sp = getSpec();
+        return {
+          minX: sp.margin,
+          minY: sp.margin,
+          maxX: sp.w - sp.margin,
+          maxY: sp.h - sp.margin,
+          spanX: sp.w - sp.margin * 2,
+          spanY: sp.h - sp.margin * 2
+        };
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      /**
+       * 나무 판 공통 베이스 그리기 (측면 두께, 그림자, 나뭇결)
+       */
+      function drawWoodBase(bctx, sp, br, colors) {
+        bctx.clearRect(0, 0, sp.w, sp.h);
+
+        // 그림자
+        bctx.save();
+        bctx.shadowColor = 'rgba(0, 0, 0, 0.38)';
+        bctx.shadowBlur = 26;
+        bctx.shadowOffsetX = 0;
+        bctx.shadowOffsetY = 16;
+        bctx.fillStyle = colors.sideBottom;
+        roundRect(bctx, br.minX, br.minY + 14, br.spanX, br.spanY, 14);
+        bctx.fill();
+        bctx.restore();
+
+        // 측면 두께
+        const sideGrad = bctx.createLinearGradient(0, br.maxY - 12, 0, br.maxY + 16);
+        sideGrad.addColorStop(0, colors.sideTop);
+        sideGrad.addColorStop(1, colors.sideBottom);
+        bctx.fillStyle = sideGrad;
+        roundRect(bctx, br.minX, br.minY + 12, br.spanX, br.spanY, 14);
+        bctx.fill();
+
+        // 상판
+        bctx.save();
+        roundRect(bctx, br.minX, br.minY, br.spanX, br.spanY, 14);
+        bctx.clip();
+
+        const woodGrad = bctx.createLinearGradient(br.minX, br.minY, br.maxX, br.maxY);
+        woodGrad.addColorStop(0, colors.top1);
+        woodGrad.addColorStop(0.5, colors.top2);
+        woodGrad.addColorStop(1, colors.top3);
+        bctx.fillStyle = woodGrad;
+        bctx.fillRect(br.minX, br.minY, br.spanX, br.spanY);
+
+        // 나뭇결
+        for (let y = br.minY; y < br.maxY; y += 3) {
+          const wave = Math.sin(y * 0.042) * 0.5 + Math.cos(y * 0.12) * 0.5;
+          const alpha = 0.025 + Math.abs(wave) * 0.045;
+          bctx.strokeStyle = wave > 0 ? `rgba(110, 65, 18, ${alpha})` : `rgba(255, 232, 185, ${alpha * 0.65})`;
+          bctx.lineWidth = 1.4 + Math.abs(wave) * 1.1;
+          bctx.beginPath();
+          bctx.moveTo(br.minX, y);
+          for (let x = br.minX; x <= br.maxX; x += 64) {
+            bctx.lineTo(x, y + Math.sin(x * 0.008 + y * 0.03) * 2.1);
+          }
+          bctx.stroke();
+        }
+
+        // 중앙 광택 & 비네팅
+        const sheen = bctx.createRadialGradient(
+          sp.w * 0.42, sp.h * 0.36, 40,
+          sp.w * 0.5, sp.h * 0.5, Math.max(br.spanX, br.spanY) * 0.7
+        );
+        sheen.addColorStop(0, 'rgba(255, 248, 224, 0.18)');
+        sheen.addColorStop(0.7, 'rgba(255, 248, 224, 0)');
+        sheen.addColorStop(1, 'rgba(72, 38, 8, 0.22)');
+        bctx.fillStyle = sheen;
+        bctx.fillRect(br.minX, br.minY, br.spanX, br.spanY);
+
+        return bctx;
+      }
+
+      /**
+       * 바둑판 오프스크린 텍스처 빌드 (19x19, 화점 9개)
+       */
+      function buildBadukTexture() {
+        const sp = BOARD_SPECS.baduk;
+        const br = {
+          minX: sp.margin, minY: sp.margin,
+          maxX: sp.w - sp.margin, maxY: sp.h - sp.margin,
+          spanX: sp.w - sp.margin * 2, spanY: sp.h - sp.margin * 2
+        };
+        const cv = boardCache.baduk;
+        cv.width = sp.w;
+        cv.height = sp.h;
+        const bctx = cv.getContext('2d');
+
+        drawWoodBase(bctx, sp, br, {
+          top1: '#e3b873', top2: '#d9a95f', top3: '#c79246',
+          sideTop: '#9c6632', sideBottom: '#623b18'
+        });
+
+        const gridCount = 19;
+        const step = br.spanX / (gridCount + 0.4);
+        const origin = br.minX + (br.spanX - step * (gridCount - 1)) / 2;
+
+        bctx.strokeStyle = 'rgba(42, 26, 12, 0.78)';
+        for (let i = 0; i < gridCount; i++) {
+          const p = origin + i * step;
+          bctx.lineWidth = (i === 0 || i === gridCount - 1) ? 2.4 : 1.3;
+          bctx.beginPath();
+          bctx.moveTo(origin, p);
+          bctx.lineTo(origin + (gridCount - 1) * step, p);
+          bctx.stroke();
+
+          bctx.beginPath();
+          bctx.moveTo(p, origin);
+          bctx.lineTo(p, origin + (gridCount - 1) * step);
+          bctx.stroke();
+        }
+
+        // 화점 9개
+        bctx.fillStyle = '#2a1a0c';
+        [3, 9, 15].forEach(r => {
+          [3, 9, 15].forEach(c => {
+            bctx.beginPath();
+            bctx.arc(origin + c * step, origin + r * step, 4.6, 0, Math.PI * 2);
+            bctx.fill();
+          });
+        });
+
+        bctx.strokeStyle = 'rgba(255, 235, 195, 0.45)';
+        bctx.lineWidth = 2;
+        roundRect(bctx, br.minX + 1, br.minY + 1, br.spanX - 2, br.spanY - 2, 13);
+        bctx.stroke();
+        bctx.restore();
+
+        boardCache.badukReady = true;
+      }
+
+      /**
+       * 장기판 오프스크린 텍스처 빌드 (9x10, 궁성 대각선, 졸/병 위치 표식)
+       */
+      function buildJanggiTexture() {
+        const sp = BOARD_SPECS.janggi;
+        const br = {
+          minX: sp.margin, minY: sp.margin,
+          maxX: sp.w - sp.margin, maxY: sp.h - sp.margin,
+          spanX: sp.w - sp.margin * 2, spanY: sp.h - sp.margin * 2
+        };
+        const cv = boardCache.janggi;
+        cv.width = sp.w;
+        cv.height = sp.h;
+        const bctx = cv.getContext('2d');
+
+        drawWoodBase(bctx, sp, br, {
+          top1: '#dfc08a', top2: '#d2ae72', top3: '#be9554',
+          sideTop: '#8f6030', sideBottom: '#573514'
+        });
+
+        const cols = 9;
+        const rows = 10;
+        const padX = 52;
+        const padY = 50;
+        const stepX = (br.spanX - padX * 2) / (cols - 1);
+        const stepY = (br.spanY - padY * 2) / (rows - 1);
+        const ox = br.minX + padX;
+        const oy = br.minY + padY;
+
+        bctx.strokeStyle = 'rgba(46, 28, 12, 0.82)';
+
+        // 가로선 10개
+        for (let r = 0; r < rows; r++) {
+          const y = oy + r * stepY;
+          bctx.lineWidth = (r === 0 || r === rows - 1) ? 2.8 : 1.7;
+          bctx.beginPath();
+          bctx.moveTo(ox, y);
+          bctx.lineTo(ox + (cols - 1) * stepX, y);
+          bctx.stroke();
+        }
+
+        // 세로선 9개
+        for (let c = 0; c < cols; c++) {
+          const x = ox + c * stepX;
+          bctx.lineWidth = (c === 0 || c === cols - 1) ? 2.8 : 1.7;
+          bctx.beginPath();
+          bctx.moveTo(x, oy);
+          bctx.lineTo(x, oy + (rows - 1) * stepY);
+          bctx.stroke();
+        }
+
+        // 양 진영 궁성(3x3) 대각선
+        bctx.lineWidth = 1.8;
+        const drawPalace = (rStart) => {
+          const x1 = ox + 3 * stepX, x2 = ox + 5 * stepX;
+          const y1 = oy + rStart * stepY, y2 = oy + (rStart + 2) * stepY;
+          bctx.beginPath();
+          bctx.moveTo(x1, y1); bctx.lineTo(x2, y2);
+          bctx.moveTo(x2, y1); bctx.lineTo(x1, y2);
+          bctx.stroke();
+        };
+        drawPalace(0);
+        drawPalace(7);
+
+        // 졸/병 및 포 위치 십자(X) 표식
+        const drawMarker = (c, r) => {
+          const x = ox + c * stepX;
+          const y = oy + r * stepY;
+          const s = 6;
+          bctx.strokeStyle = 'rgba(46, 28, 12, 0.55)';
+          bctx.lineWidth = 1.5;
+          bctx.beginPath();
+          bctx.moveTo(x - s, y - s); bctx.lineTo(x + s, y + s);
+          bctx.moveTo(x + s, y - s); bctx.lineTo(x - s, y + s);
+          bctx.stroke();
+        };
+        [[1, 2], [7, 2], [1, 7], [7, 7]].forEach(([c, r]) => drawMarker(c, r));
+        [0, 2, 4, 6, 8].forEach(c => { drawMarker(c, 3); drawMarker(c, 6); });
+
+        // 중앙 희미한 초/한 경계 강조선
+        bctx.strokeStyle = 'rgba(130, 82, 30, 0.16)';
+        bctx.lineWidth = 6;
+        bctx.beginPath();
+        bctx.moveTo(ox, oy + 4.5 * stepY);
+        bctx.lineTo(ox + (cols - 1) * stepX, oy + 4.5 * stepY);
+        bctx.stroke();
+
+        bctx.strokeStyle = 'rgba(255, 238, 200, 0.45)';
+        bctx.lineWidth = 2;
+        roundRect(bctx, br.minX + 1, br.minY + 1, br.spanX - 2, br.spanY - 2, 13);
+        bctx.stroke();
+        bctx.restore();
+
+        boardCache.janggiReady = true;
+      }
+
+      /**
+       * 반응형 High-DPR 캔버스 스케일링
+       */
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const sp = getSpec();
+        const rect = wrapper.getBoundingClientRect();
+        const availW = Math.max(220, rect.width - 12);
+        const availH = Math.max(220, rect.height - 12);
+        const scaleCSS = Math.min(availW / sp.w, availH / sp.h);
+        const cssW = Math.floor(sp.w * scaleCSS);
+        const cssH = Math.floor(sp.h * scaleCSS);
+
+        canvas.style.width = `${cssW}px`;
+        canvas.style.height = `${cssH}px`;
+        canvas.width = Math.floor(cssW * dpr);
+        canvas.height = Math.floor(cssH * dpr);
+        renderScale = (cssW * dpr) / sp.w;
+      }
+
+      function toLogicCoords(clientX, clientY) {
+        const sp = getSpec();
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * sp.w,
+          y: ((clientY - rect.top) / rect.height) * sp.h
+        };
+      }
+
+      /**
+       * 바둑돌 / 장기알 생성 & 진형 배치
+       */
+      function badukGridToXY(gx, gy) {
+        const sp = BOARD_SPECS.baduk;
+        const span = sp.w - sp.margin * 2;
+        const step = span / 19.4;
+        const origin = sp.margin + (span - step * 18) / 2;
+        return { x: origin + gx * step, y: origin + gy * step };
+      }
+
+      function janggiGridToXY(gx, gy) {
+        const sp = BOARD_SPECS.janggi;
+        const spanX = sp.w - sp.margin * 2 - 104;
+        const spanY = sp.h - sp.margin * 2 - 100;
+        const ox = sp.margin + 52;
+        const oy = sp.margin + 50;
+        return {
+          x: ox + (gx / 8) * spanX,
+          y: oy + (gy / 9) * spanY
+        };
+      }
+
+      function makeBadukStone(gx, gy, team) {
+        const p = badukGridToXY(gx, gy);
+        return {
+          kind: 'baduk',
+          team,
+          x: p.x, y: p.y,
+          vx: 0, vy: 0,
+          r: BOARD_SPECS.baduk.stoneRadius,
+          mass: 1
+        };
+      }
+
+      function makeJanggiPiece(gx, gy, team, pieceType) {
+        const p = janggiGridToXY(gx, gy);
+        const info = JANGGI_TYPES[pieceType];
+        return {
+          kind: 'janggi',
+          pieceType,
+          label: info.label[team],
+          team, // 'p1'(초·파랑) | 'p2'(한·빨강)
+          x: p.x, y: p.y,
+          vx: 0, vy: 0,
+          r: info.r,
+          mass: info.mass
+        };
+      }
+
+      function setupFormation() {
+        state.stones = [];
+        state.fallingStones = [];
+        state.particles = [];
+        state.aiAimPreview = null;
+        state.drag.active = false;
+        state.drag.stone = null;
+        state.shotFallenEnemy = 0;
+        state.shotFallenSelf = 0;
+        if (aiTimer) { clearTimeout(aiTimer); aiTimer = null; }
+
+        if (config.board === 'baduk') {
+          if (config.badukForm === 'basic') {
+            [3, 5, 7, 9, 11, 13, 15].forEach(c => {
+              state.stones.push(makeBadukStone(c, 2, 'p2'));
+              state.stones.push(makeBadukStone(c, 16, 'p1'));
+            });
+          } else if (config.badukForm === 'crane') {
+            // 학익진
+            [[9, 4], [7, 3], [11, 3], [5, 2], [13, 2], [3, 1], [15, 1]].forEach(([x, y]) => state.stones.push(makeBadukStone(x, y, 'p2')));
+            [[9, 14], [7, 15], [11, 15], [5, 16], [13, 16], [3, 17], [15, 17]].forEach(([x, y]) => state.stones.push(makeBadukStone(x, y, 'p1')));
+          } else if (config.badukForm === 'dense') {
+            // 밀집진
+            [[7, 2], [9, 2], [11, 2], [6, 4], [8, 4], [10, 4], [12, 4]].forEach(([x, y]) => state.stones.push(makeBadukStone(x, y, 'p2')));
+            [[7, 16], [9, 16], [11, 16], [6, 14], [8, 14], [10, 14], [12, 14]].forEach(([x, y]) => state.stones.push(makeBadukStone(x, y, 'p1')));
+          } else {
+            // 산개진
+            [[2, 1], [6, 3], [10, 1], [14, 3], [4, 5], [12, 5], [16, 1]].forEach(([x, y]) => state.stones.push(makeBadukStone(x, y, 'p2')));
+            [[2, 17], [6, 15], [10, 17], [14, 15], [4, 13], [12, 13], [16, 17]].forEach(([x, y]) => state.stones.push(makeBadukStone(x, y, 'p1')));
+          }
+        } else {
+          // 장기판 진형
+          if (config.janggiForm === 'standard') {
+            // 정통 배치 (핵심 알까기 밸런스: 9 vs 9)
+            // 한(p2·상단)
+            state.stones.push(makeJanggiPiece(4, 1, 'p2', 'king'));
+            state.stones.push(makeJanggiPiece(0, 0, 'p2', 'chariot'));
+            state.stones.push(makeJanggiPiece(8, 0, 'p2', 'chariot'));
+            state.stones.push(makeJanggiPiece(1, 2, 'p2', 'cannon'));
+            state.stones.push(makeJanggiPiece(7, 2, 'p2', 'cannon'));
+            state.stones.push(makeJanggiPiece(2, 0, 'p2', 'elephant'));
+            state.stones.push(makeJanggiPiece(6, 0, 'p2', 'horse'));
+            state.stones.push(makeJanggiPiece(3, 0, 'p2', 'guard'));
+            state.stones.push(makeJanggiPiece(5, 0, 'p2', 'guard'));
+            [0, 2, 4, 6, 8].forEach(c => state.stones.push(makeJanggiPiece(c, 3, 'p2', 'pawn')));
+
+            // 초(p1·하단)
+            state.stones.push(makeJanggiPiece(4, 8, 'p1', 'king'));
+            state.stones.push(makeJanggiPiece(0, 9, 'p1', 'chariot'));
+            state.stones.push(makeJanggiPiece(8, 9, 'p1', 'chariot'));
+            state.stones.push(makeJanggiPiece(1, 7, 'p1', 'cannon'));
+            state.stones.push(makeJanggiPiece(7, 7, 'p1', 'cannon'));
+            state.stones.push(makeJanggiPiece(2, 9, 'p1', 'horse'));
+            state.stones.push(makeJanggiPiece(6, 9, 'p1', 'elephant'));
+            state.stones.push(makeJanggiPiece(3, 9, 'p1', 'guard'));
+            state.stones.push(makeJanggiPiece(5, 9, 'p1', 'guard'));
+            [0, 2, 4, 6, 8].forEach(c => state.stones.push(makeJanggiPiece(c, 6, 'p1', 'pawn')));
+          } else if (config.janggiForm === 'front') {
+            // 전면 대치 (왕을 지키는 V자/일자 진형)
+            state.stones.push(makeJanggiPiece(4, 1, 'p2', 'king'));
+            state.stones.push(makeJanggiPiece(3, 2, 'p2', 'guard'));
+            state.stones.push(makeJanggiPiece(5, 2, 'p2', 'guard'));
+            state.stones.push(makeJanggiPiece(1, 2, 'p2', 'chariot'));
+            state.stones.push(makeJanggiPiece(7, 2, 'p2', 'chariot'));
+            state.stones.push(makeJanggiPiece(2, 3, 'p2', 'cannon'));
+            state.stones.push(makeJanggiPiece(4, 3, 'p2', 'elephant'));
+            state.stones.push(makeJanggiPiece(6, 3, 'p2', 'horse'));
+
+            state.stones.push(makeJanggiPiece(4, 8, 'p1', 'king'));
+            state.stones.push(makeJanggiPiece(3, 7, 'p1', 'guard'));
+            state.stones.push(makeJanggiPiece(5, 7, 'p1', 'guard'));
+            state.stones.push(makeJanggiPiece(1, 7, 'p1', 'chariot'));
+            state.stones.push(makeJanggiPiece(7, 7, 'p1', 'chariot'));
+            state.stones.push(makeJanggiPiece(2, 6, 'p1', 'horse'));
+            state.stones.push(makeJanggiPiece(4, 6, 'p1', 'elephant'));
+            state.stones.push(makeJanggiPiece(6, 6, 'p1', 'cannon'));
+          } else {
+            // 난전 (중앙 교전형)
+            state.stones.push(makeJanggiPiece(4, 2, 'p2', 'king'));
+            state.stones.push(makeJanggiPiece(2, 3, 'p2', 'chariot'));
+            state.stones.push(makeJanggiPiece(6, 3, 'p2', 'cannon'));
+            state.stones.push(makeJanggiPiece(1, 4, 'p2', 'horse'));
+            state.stones.push(makeJanggiPiece(4, 4, 'p2', 'elephant'));
+            state.stones.push(makeJanggiPiece(7, 4, 'p2', 'pawn'));
+
+            state.stones.push(makeJanggiPiece(4, 7, 'p1', 'king'));
+            state.stones.push(makeJanggiPiece(6, 6, 'p1', 'chariot'));
+            state.stones.push(makeJanggiPiece(2, 6, 'p1', 'cannon'));
+            state.stones.push(makeJanggiPiece(7, 5, 'p1', 'horse'));
+            state.stones.push(makeJanggiPiece(4, 5, 'p1', 'elephant'));
+            state.stones.push(makeJanggiPiece(1, 5, 'p1', 'pawn'));
+          }
+        }
+
+        state.turn = 'p1';
+        state.phase = 'aiming';
+        resizeCanvas();
+        updateHUD();
+      }
+
+      /**
+       * 상단 HUD 갱신
+       */
+      function updateHUD() {
+        const isJanggi = config.board === 'janggi';
+        const p1Count = state.stones.filter(s => s.team === 'p1').length;
+        const p2Count = state.stones.filter(s => s.team === 'p2').length;
+
+        const nameP1 = isJanggi ? '초(楚)' : '흑';
+        const nameP2 = isJanggi ? '한(漢)' : '백';
+
+        document.getElementById('name-p1').textContent = nameP1;
+        document.getElementById('name-p2').textContent = nameP2;
+        document.getElementById('count-p1').textContent = p1Count;
+        document.getElementById('count-p2').textContent = p2Count;
+        document.getElementById('hud-round').textContent = `제 ${state.round}국`;
+        document.getElementById('hud-score').textContent = `${state.winsP1} : ${state.winsP2}`;
+
+        const dotP1 = document.getElementById('dot-p1');
+        const dotP2 = document.getElementById('dot-p2');
+        dotP1.className = isJanggi ? 'team-dot oct' : 'team-dot';
+        dotP2.className = isJanggi ? 'team-dot oct' : 'team-dot';
+        dotP1.style.background = isJanggi ? '#165a96' : 'radial-gradient(circle at 30% 30%, #666, #0a0a0a)';
+        dotP1.style.border = 'none';
+        dotP2.style.background = isJanggi ? '#b32828' : 'radial-gradient(circle at 30% 30%, #fff, #cfcfcf)';
+        dotP2.style.border = isJanggi ? 'none' : '1px solid #999';
+
+        document.getElementById('badge-p1').classList.toggle('active', state.turn === 'p1');
+        document.getElementById('badge-p2').classList.toggle('active', state.turn === 'p2');
+
+        document.getElementById('tab-baduk').classList.toggle('active', !isJanggi);
+        document.getElementById('tab-janggi').classList.toggle('active', isJanggi);
+
+        const turnLabel = state.turn === 'p1'
+          ? (isJanggi ? '초(楚) 차례' : '흑돌 차례')
+          : (config.mode === 'ai'
+              ? (isJanggi ? 'AI(漢) 차례' : 'AI(백돌) 차례')
+              : (isJanggi ? '한(漢) 차례' : '백돌 차례'));
+
+        document.getElementById('turn-text').textContent = turnLabel;
+        const turnDot = document.getElementById('turn-dot');
+        turnDot.style.background = state.turn === 'p1' ? (isJanggi ? '#165a96' : '#111') : (isJanggi ? '#b32828' : '#f8f8f8');
+        turnDot.style.border = (state.turn === 'p2' && !isJanggi) ? '1px solid #999' : 'none';
+      }
+
+      function showToast(text, color = '#fde047') {
+        const el = document.createElement('div');
+        el.className = 'toast-msg serif-kr';
+        el.style.color = color;
+        el.textContent = text;
+        toastLayer.appendChild(el);
+        setTimeout(() => el.remove(), 1500);
+      }
+
+      function spawnParticles(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2.2 + Math.random() * 5.2;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2.5 + Math.random() * 3.5,
+            life: 1,
+            color
+          });
+        }
+      }
+
+      function launchStone(stone, vx, vy) {
+        stone.vx = vx;
+        stone.vy = vy;
+        state.phase = 'moving';
+        state.shotFallenEnemy = 0;
+        state.shotFallenSelf = 0;
+        const power = Math.min(1, Math.hypot(vx, vy) / MAX_LAUNCH_SPEED);
+        SoundEngine.playFlick(power, config.board);
+      }
+
+      /**
+       * AI 계산 (쉬움 / 보통 / 어려움)
+       */
+      function scheduleAITurn() {
+        state.phase = 'ai_thinking';
+        updateHUD();
+        const delay = config.difficulty === 'easy' ? 420 : config.difficulty === 'normal' ? 600 : 750;
+        aiTimer = setTimeout(() => {
+          if (state.phase !== 'ai_thinking') return;
+          const mine = state.stones.filter(s => s.team === 'p2');
+          const enemies = state.stones.filter(s => s.team === 'p1');
+          if (!mine.length || !enemies.length) return;
+
+          const shot = computeAIShot(mine, enemies, config.difficulty);
+          state.aiAimPreview = {
+            stone: shot.stone,
+            vx: shot.vx,
+            vy: shot.vy,
+            start: performance.now(),
+            duration: 500
+          };
+          aiTimer = setTimeout(() => {
+            if (!state.aiAimPreview) return;
+            const { stone, vx, vy } = state.aiAimPreview;
+            state.aiAimPreview = null;
+            if (state.stones.includes(stone)) launchStone(stone, vx, vy);
+          }, 540);
+        }, delay);
+      }
+
+      function computeAIShot(mine, enemies, diff) {
+        const br = getBoardRect();
+        let best = null;
+        let bestScore = -Infinity;
+
+        for (const ms of mine) {
+          for (const es of enemies) {
+            const dx = es.x - ms.x;
+            const dy = es.y - ms.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 1) continue;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            let blocked = false;
+            for (const other of state.stones) {
+              if (other === ms || other === es) continue;
+              const ox = other.x - ms.x;
+              const oy = other.y - ms.y;
+              const proj = ox * nx + oy * ny;
+              if (proj > 0 && proj < dist - es.r) {
+                const perp = Math.abs(ox * -ny + oy * nx);
+                if (perp < other.r + ms.r * 0.85) {
+                  blocked = true;
+                  break;
+                }
+              }
+            }
+            if (blocked && diff !== 'easy') continue;
+
+            const edgeDist = Math.min(es.x - br.minX, br.maxX - es.x, es.y - br.minY, br.maxY - es.y);
+            let score = 320 - dist * 0.34 - edgeDist * 0.9;
+
+            // 무거운 내 알로 가벼운 상대 알을 칠수록 유리
+            score += (ms.mass - es.mass) * 45;
+
+            const pushX = es.x + nx * 165;
+            const pushY = es.y + ny * 165;
+            if (pushX < br.minX || pushX > br.maxX || pushY < br.minY || pushY > br.maxY) {
+              score += diff === 'hard' ? 190 : 95;
+            }
+
+            if (diff === 'hard') {
+              const selfStopX = ms.x + nx * 95;
+              const selfStopY = ms.y + ny * 95;
+              if (selfStopX < br.minX + 16 || selfStopX > br.maxX - 16 || selfStopY < br.minY + 16 || selfStopY > br.maxY - 16) {
+                score -= 105;
+              }
+              for (const es2 of enemies) {
+                if (es2 === es) continue;
+                const proj2 = (es2.x - es.x) * nx + (es2.y - es.y) * ny;
+                if (proj2 > 0 && proj2 < 260) {
+                  const perp2 = Math.abs((es2.x - es.x) * -ny + (es2.y - es.y) * nx);
+                  if (perp2 < es2.r * 2.0) score += 130;
+                }
+              }
+            }
+
+            score += (Math.random() - 0.5) * (diff === 'easy' ? 240 : diff === 'normal' ? 60 : 12);
+
+            if (score > bestScore) {
+              bestScore = score;
+              const basePower = Math.min(MAX_LAUNCH_SPEED, Math.max(12.5, dist * 0.048 + 9.5));
+              const jitter = diff === 'easy' ? 0.14 : diff === 'normal' ? 0.045 : 0.008;
+              const ang = Math.atan2(ny, nx) + (Math.random() - 0.5) * jitter;
+              const speed = diff === 'hard' ? Math.min(MAX_LAUNCH_SPEED, basePower * 1.12) : basePower * (0.92 + Math.random() * 0.16);
+              best = { stone: ms, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed };
+            }
+          }
+        }
+
+        if (!best) {
+          const ms = mine[Math.floor(Math.random() * mine.length)];
+          const es = enemies[Math.floor(Math.random() * enemies.length)];
+          const ang = Math.atan2(es.y - ms.y, es.x - ms.x);
+          best = { stone: ms, vx: Math.cos(ang) * 18, vy: Math.sin(ang) * 18 };
+        }
+        return best;
+      }
+
+      /**
+       * 물리 스텝 (서브스텝 6회, 질량비 반영 탄성 충돌)
+       */
+      function stepPhysics() {
+        const sp = getSpec();
+        const br = getBoardRect();
+
+        if (state.screenShake > 0) {
+          state.screenShake *= 0.85;
+          if (state.screenShake < 0.25) state.screenShake = 0;
+        }
+
+        // 낙하 알 업데이트
+        for (let i = state.fallingStones.length - 1; i >= 0; i--) {
+          const fs = state.fallingStones[i];
+          fs.x += fs.vx * 0.62;
+          fs.y += fs.vy * 0.62;
+          fs.progress += 0.04;
+          fs.rot += fs.rotSpeed;
+          if (fs.progress >= 1) state.fallingStones.splice(i, 1);
+        }
+
+        // 파티클 업데이트
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.94;
+          p.vy *= 0.94;
+          p.life -= 0.036;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        if (state.phase !== 'moving') return;
+
+        const dt = 1 / SUBSTEPS;
+        const subFriction = Math.pow(sp.friction, dt);
+
+        for (let step = 0; step < SUBSTEPS; step++) {
+          for (const s of state.stones) {
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.vx *= subFriction;
+            s.vy *= subFriction;
+          }
+
+          for (let i = 0; i < state.stones.length; i++) {
+            for (let j = i + 1; j < state.stones.length; j++) {
+              const a = state.stones[i];
+              const b = state.stones[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const distSq = dx * dx + dy * dy;
+              const minDist = a.r + b.r;
+
+              if (distSq > 0 && distSq < minDist * minDist) {
+                const dist = Math.sqrt(distSq);
+                const nx = dx / dist;
+                const ny = dy / dist;
+
+                // 질량 반비례 겹침 보정
+                const invA = 1 / a.mass;
+                const invB = 1 / b.mass;
+                const overlap = minDist - dist;
+                const corr = overlap / (invA + invB);
+                a.x -= nx * corr * invA;
+                a.y -= ny * corr * invA;
+                b.x += nx * corr * invB;
+                b.y += ny * corr * invB;
+
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const velAlongNormal = rvx * nx + rvy * ny;
+
+                if (velAlongNormal < 0) {
+                  const jImpulse = -(1 + RESTITUTION) * velAlongNormal / (invA + invB);
+                  const ix = jImpulse * nx;
+                  const iy = jImpulse * ny;
+
+                  a.vx -= ix * invA;
+                  a.vy -= iy * invA;
+                  b.vx += ix * invB;
+                  b.vy += iy * invB;
+
+                  const hitStrength = Math.abs(velAlongNormal) / MAX_LAUNCH_SPEED;
+                  if (hitStrength > 0.04) {
+                    SoundEngine.playClack(hitStrength, config.board, (a.mass + b.mass) * 0.5);
+                    state.screenShake = Math.max(state.screenShake, hitStrength * 6.5);
+                    if (hitStrength > 0.28) {
+                      spawnParticles((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, '#f6d38b', 4);
+                    }
+                  }
+                }
+              }
+            }
+          }
+
+          // 판 밖 낙하 처리
+          for (let i = state.stones.length - 1; i >= 0; i--) {
+            const s = state.stones[i];
+            if (s.x < br.minX || s.x > br.maxX || s.y < br.minY || s.y > br.maxY) {
+              state.stones.splice(i, 1);
+              state.fallingStones.push({
+                ...s,
+                progress: 0,
+                rot: 0,
+                rotSpeed: (Math.random() - 0.5) * 0.28
+              });
+              const pColor = config.board === 'janggi'
+                ? (s.team === 'p1' ? '#60a5fa' : '#f87171')
+                : (s.team === 'p1' ? '#9ca3af' : '#fef3c7');
+              spawnParticles(
+                Math.max(br.minX, Math.min(br.maxX, s.x)),
+                Math.max(br.minY, Math.min(br.maxY, s.y)),
+                pColor,
+                12
+              );
+              SoundEngine.playFall();
+              state.screenShake = Math.max(state.screenShake, 7.5);
+              if (s.team !== state.turn) state.shotFallenEnemy++;
+              else state.shotFallenSelf++;
+              updateHUD();
+            }
+          }
+        }
+
+        let moving = false;
+        for (const s of state.stones) {
+          if (Math.hypot(s.vx, s.vy) < STOP_SPEED) {
+            s.vx = 0; s.vy = 0;
+          } else {
+            moving = true;
+          }
+        }
+
+        if (!moving && state.fallingStones.length === 0) {
+          finishTurn();
+        }
+      }
+
+      function finishTurn() {
+        if (state.shotFallenEnemy >= 3) showToast('트리플 아웃!!', '#fde047');
+        else if (state.shotFallenEnemy === 2) showToast('더블 아웃!', '#fcd34d');
+        else if (state.shotFallenEnemy === 1) showToast('나이스!', '#6ee7b7');
+        else if (state.shotFallenSelf > 0) showToast('자책!', '#fb7185');
+
+        const p1Left = state.stones.filter(s => s.team === 'p1').length;
+        const p2Left = state.stones.filter(s => s.team === 'p2').length;
+
+        if (p1Left === 0 || p2Left === 0) {
+          state.phase = 'gameover';
+          const isJanggi = config.board === 'janggi';
+          if (p1Left === 0 && p2Left === 0) {
+            SoundEngine.playFanfare('draw');
+            showResult('무승부!', '양쪽의 알이 모두 떨어졌습니다.', '🤝');
+          } else if (p2Left === 0) {
+            state.winsP1++;
+            SoundEngine.playFanfare('win');
+            showResult(isJanggi ? '초(楚) 승리!' : '흑돌 승리!', '정교한 샷으로 승리했습니다.', '🏆');
+          } else {
+            state.winsP2++;
+            SoundEngine.playFanfare(config.mode === 'ai' ? 'lose' : 'win');
+            const title = config.mode === 'ai'
+              ? (isJanggi ? 'AI(漢) 승리!' : 'AI(백돌) 승리!')
+              : (isJanggi ? '한(漢) 승리!' : '백돌 승리!');
+            showResult(title, config.mode === 'ai' ? '다음 대국에서 설욕해 보세요!' : '멋진 승리를 거뒀습니다!', config.mode === 'ai' ? '🤖' : '🏆');
+          }
+          updateHUD();
+          return;
+        }
+
+        state.turn = state.turn === 'p1' ? 'p2' : 'p1';
+        updateHUD();
+        if (config.mode === 'ai' && state.turn === 'p2') {
+          scheduleAITurn();
+        } else {
+          state.phase = 'aiming';
+        }
+      }
+
+      function showResult(title, desc, icon) {
+        document.getElementById('result-title').textContent = title;
+        document.getElementById('result-desc').textContent = desc;
+        document.getElementById('result-icon').textContent = icon;
+        document.getElementById('modal-result').classList.add('open');
+      }
+
+      /**
+       * 바둑돌 입체 렌더링
+       */
+      function drawBadukStone(s, scale = 1, alpha = 1, rot = 0) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(s.x, s.y);
+
+        const shOff = scale < 1 ? (1 - scale) * 28 + 6 : 4;
+        ctx.beginPath();
+        ctx.arc(shOff * 0.45, shOff, s.r * scale * 0.96, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(18, 10, 4, ${0.34 * alpha})`;
+        ctx.fill();
+
+        ctx.rotate(rot);
+        ctx.scale(scale, scale);
+
+        if (s.team === 'p1') {
+          const g = ctx.createRadialGradient(-s.r * 0.32, -s.r * 0.34, s.r * 0.1, 0, 0, s.r);
+          g.addColorStop(0, '#5e5e5e');
+          g.addColorStop(0.28, '#232323');
+          g.addColorStop(0.84, '#0c0c0c');
+          g.addColorStop(1, '#020202');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(-s.r * 0.32, -s.r * 0.34, s.r * 0.28, s.r * 0.16, -Math.PI / 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fill();
+        } else {
+          const g = ctx.createRadialGradient(-s.r * 0.3, -s.r * 0.32, s.r * 0.08, 0, 0, s.r);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.55, '#f2efe9');
+          g.addColorStop(0.88, '#d4cdc0');
+          g.addColorStop(1, '#b8ae9e');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(0, 0, s.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(130, 120, 105, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.ellipse(-s.r * 0.3, -s.r * 0.32, s.r * 0.26, s.r * 0.15, -Math.PI / 4, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      /**
+       * 팔각형 입체 나무 장기알 렌더링
+       */
+      function traceOctagon(r) {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const a = (Math.PI / 4) * i + Math.PI / 8;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      function drawJanggiPiece(s, scale = 1, alpha = 1, rot = 0) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(s.x, s.y);
+
+        // 그림자
+        const shOff = scale < 1 ? (1 - scale) * 28 + 7 : 5;
+        ctx.save();
+        ctx.translate(shOff * 0.4, shOff);
+        ctx.scale(scale, scale);
+        ctx.rotate(rot);
+        traceOctagon(s.r * 1.02);
+        ctx.fillStyle = `rgba(20, 12, 4, ${0.36 * alpha})`;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.scale(scale, scale);
+        ctx.rotate(rot);
+
+        // 나무알 옆면(두께)
+        ctx.save();
+        ctx.translate(0, 3.2);
+        traceOctagon(s.r * 1.03);
+        ctx.fillStyle = '#9c6e3b';
+        ctx.fill();
+        ctx.restore();
+
+        // 나무알 윗면 베이스
+        const g = ctx.createRadialGradient(-s.r * 0.25, -s.r * 0.3, s.r * 0.1, 0, 0, s.r * 1.05);
+        g.addColorStop(0, '#faecd0');
+        g.addColorStop(0.68, '#edd29e');
+        g.addColorStop(1, '#cfab6c');
+        traceOctagon(s.r * 1.03);
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        // 테두리 음각 라인
+        const inkColor = s.team === 'p1' ? '#145392' : '#b22222';
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = 'rgba(110, 72, 30, 0.55)';
+        ctx.stroke();
+
+        traceOctagon(s.r * 0.87);
+        ctx.strokeStyle = inkColor;
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        ctx.globalAlpha = alpha;
+
+        // 한자 각인
+        const fontSize = Math.round(s.r * (s.pieceType === 'king' ? 1.02 : 0.98));
+        ctx.font = `900 ${fontSize}px "Gungsuh", "Batang", "AppleMyungjo", "Noto Serif KR", serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = inkColor;
+        ctx.fillText(s.label, 0, 1.5);
+
+        ctx.restore();
+      }
+
+      function drawAimGuide(stone, vx, vy, powerRatio, isCancel = false) {
+        const len = Math.hypot(vx, vy);
+        if (len < 0.01 && !isCancel) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(stone.x, stone.y, stone.r + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = isCancel ? 'rgba(220, 60, 60, 0.9)' : 'rgba(255, 220, 105, 0.95)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (isCancel) {
+          ctx.fillStyle = 'rgba(220, 60, 60, 0.92)';
+          ctx.font = 'bold 17px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('취소', stone.x, stone.y - stone.r - 13);
+          ctx.restore();
+          return;
+        }
+
+        const nx = vx / len;
+        const ny = vy / len;
+        const guideLen = 58 + powerRatio * 195;
+        const lineColor = powerRatio > 0.8 ? '#ef4444' : powerRatio > 0.45 ? '#f59e0b' : '#22c55e';
+
+        ctx.setLineDash([9, 8]);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = lineColor;
+        ctx.beginPath();
+        ctx.moveTo(stone.x + nx * (stone.r + 6), stone.y + ny * (stone.r + 6));
+        ctx.lineTo(stone.x + nx * (stone.r + guideLen), stone.y + ny * (stone.r + guideLen));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const tipX = stone.x + nx * (stone.r + guideLen);
+        const tipY = stone.y + ny * (stone.r + guideLen);
+        const ang = Math.atan2(ny, nx);
+        ctx.fillStyle = lineColor;
+        ctx.beginPath();
+        ctx.moveTo(tipX + nx * 6, tipY + ny * 6);
+        ctx.lineTo(tipX - Math.cos(ang - 0.5) * 14, tipY - Math.sin(ang - 0.5) * 14);
+        ctx.lineTo(tipX - Math.cos(ang + 0.5) * 14, tipY - Math.sin(ang + 0.5) * 14);
+        ctx.closePath();
+        ctx.fill();
+
+        // 원형 파워 게이지
+        ctx.beginPath();
+        ctx.arc(stone.x, stone.y, stone.r + 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * powerRatio);
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      /**
+       * 메인 렌더링 루프
+       */
+      function render() {
+        stepPhysics();
+
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const sx = state.screenShake > 0 ? (Math.random() - 0.5) * state.screenShake * 2 : 0;
+        const sy = state.screenShake > 0 ? (Math.random() - 0.5) * state.screenShake * 2 : 0;
+        ctx.scale(renderScale, renderScale);
+        ctx.translate(sx, sy);
+
+        // 판 아래로 떨어지는 알
+        for (const fs of state.fallingStones) {
+          const sc = Math.max(0.25, 1 - fs.progress * 0.72);
+          const al = Math.max(0, 1 - fs.progress);
+          if (fs.kind === 'janggi') drawJanggiPiece(fs, sc, al, fs.rot);
+          else drawBadukStone(fs, sc, al, fs.rot);
+        }
+
+        // 캐싱된 보드 그리기
+        if (config.board === 'baduk') {
+          if (!boardCache.badukReady) buildBadukTexture();
+          ctx.drawImage(boardCache.baduk, 0, 0);
+        } else {
+          if (!boardCache.janggiReady) buildJanggiTexture();
+          ctx.drawImage(boardCache.janggi, 0, 0);
+        }
+
+        // 보드 위 알 그리기
+        for (const s of state.stones) {
+          if (s.kind === 'janggi') drawJanggiPiece(s);
+          else drawBadukStone(s);
+        }
+
+        // 파티클
+        for (const p of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 드래그 조준선
+        if (state.drag.active && state.drag.stone) {
+          const s = state.drag.stone;
+          const dx = s.x - state.drag.curX;
+          const dy = s.y - state.drag.curY;
+          const dist = Math.hypot(dx, dy);
+          const cancelDist = s.r * 0.78;
+          if (dist < cancelDist) {
+            drawAimGuide(s, 0, 0, 0, true);
+          } else {
+            const clamped = Math.min(dist, MAX_DRAG_DIST);
+            const ratio = clamped / MAX_DRAG_DIST;
+            const speed = ratio * MAX_LAUNCH_SPEED;
+            drawAimGuide(s, (dx / dist) * speed, (dy / dist) * speed, ratio, false);
+          }
+        }
+
+        // AI 조준 프리뷰
+        if (state.aiAimPreview) {
+          const ap = state.aiAimPreview;
+          const t = Math.min(1, (performance.now() - ap.start) / ap.duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const fullRatio = Math.hypot(ap.vx, ap.vy) / MAX_LAUNCH_SPEED;
+          drawAimGuide(ap.stone, ap.vx * eased, ap.vy * eased, fullRatio * eased, false);
+        }
+
+        ctx.restore();
+        animId = requestAnimationFrame(render);
+      }
+
+      /**
+       * 포인터 입력 (마우스/터치 통합)
+       */
+      function onPointerDown(e) {
+        SoundEngine.unlock();
+        if (state.phase !== 'aiming') return;
+        if (config.mode === 'ai' && state.turn === 'p2') return;
+
+        const pt = toLogicCoords(e.clientX, e.clientY);
+        let picked = null;
+        let minDist = Infinity;
+
+        for (const s of state.stones) {
+          if (s.team !== state.turn) continue;
+          const d = Math.hypot(s.x - pt.x, s.y - pt.y);
+          if (d < s.r * 1.5 && d < minDist) {
+            minDist = d;
+            picked = s;
+          }
+        }
+
+        if (picked) {
+          state.drag.active = true;
+          state.drag.stone = picked;
+          state.drag.pointerId = e.pointerId;
+          state.drag.curX = pt.x;
+          state.drag.curY = pt.y;
+          canvas.setPointerCapture(e.pointerId);
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!state.drag.active || e.pointerId !== state.drag.pointerId) return;
+        const pt = toLogicCoords(e.clientX, e.clientY);
+        state.drag.curX = pt.x;
+        state.drag.curY = pt.y;
+      }
+
+      function onPointerUp(e) {
+        if (!state.drag.active || e.pointerId !== state.drag.pointerId) return;
+        const s = state.drag.stone;
+        const dx = s.x - state.drag.curX;
+        const dy = s.y - state.drag.curY;
+        const dist = Math.hypot(dx, dy);
+
+        state.drag.active = false;
+        state.drag.stone = null;
+        state.drag.pointerId = null;
+
+        if (dist >= s.r * 0.78) {
+          const clamped = Math.min(dist, MAX_DRAG_DIST);
+          const speed = (clamped / MAX_DRAG_DIST) * MAX_LAUNCH_SPEED;
+          launchStone(s, (dx / dist) * speed, (dy / dist) * speed);
+        }
+      }
+
+      function syncModalUI() {
+        document.querySelectorAll('[data-cfg-board]').forEach(b => b.classList.toggle('active', b.dataset.cfgBoard === config.board));
+        document.querySelectorAll('[data-cfg-mode]').forEach(b => b.classList.toggle('active', b.dataset.cfgMode === config.mode));
+        document.querySelectorAll('[data-cfg-diff]').forEach(b => b.classList.toggle('active', b.dataset.cfgDiff === config.difficulty));
+        document.querySelectorAll('[data-cfg-bform]').forEach(b => b.classList.toggle('active', b.dataset.cfgBform === config.badukForm));
+        document.querySelectorAll('[data-cfg-jform]').forEach(b => b.classList.toggle('active', b.dataset.cfgJform === config.janggiForm));
+
+        document.getElementById('diff-wrap').style.opacity = config.mode === 'ai' ? '1' : '0.42';
+        document.getElementById('form-baduk-wrap').classList.toggle('hidden', config.board !== 'baduk');
+        document.getElementById('form-janggi-wrap').classList.toggle('hidden', config.board !== 'janggi');
+      }
+
+      function bindUI() {
+        canvas.addEventListener('pointerdown', onPointerDown);
+        canvas.addEventListener('pointermove', onPointerMove);
+        canvas.addEventListener('pointerup', onPointerUp);
+        canvas.addEventListener('pointercancel', onPointerUp);
+        window.addEventListener('resize', resizeCanvas);
+
+        // 상단 보드 즉시 전환 탭
+        document.querySelectorAll('.board-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            SoundEngine.unlock();
+            const target = tab.dataset.board;
+            if (config.board === target) return;
+            config.board = target;
+            state.round = 1;
+            state.winsP1 = 0;
+            state.winsP2 = 0;
+            syncModalUI();
+            setupFormation();
+          });
+        });
+
+        // 음소거 토글
+        document.getElementById('btn-sound').addEventListener('click', () => {
+          SoundEngine.unlock();
+          state.soundOn = !state.soundOn;
+          SoundEngine.setEnabled(state.soundOn);
+          document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundOn);
+          document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundOn);
+        });
+
+        // 테마 토글
+        document.getElementById('btn-theme').addEventListener('click', () => {
+          state.darkMode = !state.darkMode;
+          document.body.classList.toggle('dark', state.darkMode);
+          document.getElementById('icon-theme-dark').classList.toggle('hidden', state.darkMode);
+          document.getElementById('icon-theme-light').classList.toggle('hidden', !state.darkMode);
+        });
+
+        // 재시작
+        document.getElementById('btn-restart').addEventListener('click', () => {
+          SoundEngine.unlock();
+          setupFormation();
+        });
+
+        // 시작/설정 모달
+        const startModal = document.getElementById('modal-start');
+        document.getElementById('btn-settings').addEventListener('click', () => {
+          syncModalUI();
+          startModal.classList.add('open');
+        });
+        document.getElementById('close-start').addEventListener('click', () => startModal.classList.remove('open'));
+
+        document.querySelectorAll('[data-cfg-board]').forEach(b => b.addEventListener('click', () => {
+          config.board = b.dataset.cfgBoard;
+          syncModalUI();
+        }));
+        document.querySelectorAll('[data-cfg-mode]').forEach(b => b.addEventListener('click', () => {
+          config.mode = b.dataset.cfgMode;
+          syncModalUI();
+        }));
+        document.querySelectorAll('[data-cfg-diff]').forEach(b => b.addEventListener('click', () => {
+          config.difficulty = b.dataset.cfgDiff;
+          syncModalUI();
+        }));
+        document.querySelectorAll('[data-cfg-bform]').forEach(b => b.addEventListener('click', () => {
+          config.badukForm = b.dataset.cfgBform;
+          syncModalUI();
+        }));
+        document.querySelectorAll('[data-cfg-jform]').forEach(b => b.addEventListener('click', () => {
+          config.janggiForm = b.dataset.cfgJform;
+          syncModalUI();
+        }));
+
+        document.getElementById('btn-start-game').addEventListener('click', () => {
+          SoundEngine.unlock();
+          state.round = 1;
+          state.winsP1 = 0;
+          state.winsP2 = 0;
+          startModal.classList.remove('open');
+          setupFormation();
+        });
+
+        // 규칙 모달
+        const rulesModal = document.getElementById('modal-rules');
+        document.getElementById('btn-rules').addEventListener('click', () => rulesModal.classList.add('open'));
+        document.getElementById('close-rules').addEventListener('click', () => rulesModal.classList.remove('open'));
+        document.getElementById('ok-rules').addEventListener('click', () => rulesModal.classList.remove('open'));
+
+        // 결과 모달
+        const resultModal = document.getElementById('modal-result');
+        document.getElementById('result-rematch').addEventListener('click', () => {
+          SoundEngine.unlock();
+          state.round++;
+          resultModal.classList.remove('open');
+          setupFormation();
+        });
+        document.getElementById('result-settings').addEventListener('click', () => {
+          resultModal.classList.remove('open');
+          syncModalUI();
+          startModal.classList.add('open');
+        });
+      }
+
+      function init() {
+        buildBadukTexture();
+        buildJanggiTexture();
+        bindUI();
+        syncModalUI();
+        setupFormation();
+        if (animId) cancelAnimationFrame(animId);
+        render();
+      }
+
+      return { init };
+    })();
+
+    window.addEventListener('DOMContentLoaded', () => {
+      AlkkagiApp.init();
+    });
+  </script>
+<!-- PLAY ARCADE LAB: 모음 사이트로 돌아가기 (한 번 누르면 펼쳐지고, 한 번 더 누르면 이동) -->
+<a id="palBack" href="../" aria-label="PLAY ARCADE LAB 게임 더 보기"><span class="pal-i" aria-hidden="true">&#8249;</span><span class="pal-t">게임 더 보기</span></a>
+<style>
+#palBack{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;align-items:center;height:48px;min-width:20px;padding:0 5px;box-sizing:border-box;border-radius:0 12px 12px 0;background:#4f46e5;color:#fff;font:700 14px/1 system-ui,-apple-system,"Malgun Gothic",sans-serif;text-decoration:none;opacity:.6;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#palBack .pal-i{font-size:20px}
+#palBack .pal-t{display:none;margin-left:8px;white-space:nowrap}
+#palBack.open,#palBack:focus-visible{opacity:1;padding:0 14px 0 10px}
+#palBack.open .pal-t,#palBack:focus-visible .pal-t{display:inline}
+#palBack:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (hover:hover){#palBack:hover{opacity:1}}
+</style>
+<script>
+(function(){
+  var a=document.getElementById('palBack'),t=0;
+  function close(){a.classList.remove('open');a.blur();}
+  ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','keydown'].forEach(function(n){a.addEventListener(n,function(e){e.stopPropagation();},{passive:true});});
+  a.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(a.classList.contains('open')||e.detail===0)return;
+    e.preventDefault();a.classList.add('open');
+    clearTimeout(t);t=setTimeout(close,4000);
+  });
+})();
+</script>
+</body>
+</html>

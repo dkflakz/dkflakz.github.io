@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PLAY ARCADE LAB | 설치 없는 무료 웹게임 모음</title>
-  <meta name="description" content="설치 없이 바로 즐기는 무료 웹게임 모음. 과일 자르기, 대장간 키우기, 건물주 키우기, 당구, 레이싱 등 직접 만든 게임 10개를 PC와 모바일에서 즐기세요." />
+  <meta name="description" content="설치 없이 바로 즐기는 무료 웹게임 모음. 과일 자르기, 대장간 키우기, 건물주 키우기, 당구, 레이싱 등 직접 만든 여러 게임을 PC와 모바일에서 즐기세요." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="PLAY ARCADE LAB" />
   <meta property="og:title" content="PLAY ARCADE LAB | 설치 없는 무료 웹게임 모음" />
-  <meta property="og:description" content="설치 없이 바로 즐기는 무료 웹게임 모음. 과일 자르기, 대장간 키우기, 건물주 키우기, 당구, 레이싱 등 직접 만든 게임 10개를 PC와 모바일에서 즐기세요." />
+  <meta property="og:description" content="설치 없이 바로 즐기는 무료 웹게임 모음. 과일 자르기, 대장간 키우기, 건물주 키우기, 당구, 레이싱 등 직접 만든 여러 게임을 PC와 모바일에서 즐기세요." />
   <meta property="og:url" content="https://dkflakz.github.io/" />
   <meta property="og:image" content="https://dkflakz.github.io/assets/thumbs/sword_forge_gmae.webp" />
   <link rel="icon" href="data:," />
@@ -129,7 +129,7 @@
     <section>
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">전체 게임 라이브러리</h3>
-        <span id="gameCountLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400">총 10개</span>
+        <span id="gameCountLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400">총 11개</span>
       </div>
 
       <!-- 초기 DOM 정적 폴백 -->
@@ -284,6 +284,21 @@
             </div>
           </div>
         </article>
+        <article class="group card-hover flex flex-col rounded-2xl overflow-hidden bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700/80 hover:border-indigo-400 dark:hover:border-indigo-500/70 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10">
+          <div class="relative aspect-video w-full overflow-hidden bg-slate-900">
+            <img src="./assets/thumbs/alkkagi.webp" alt="알까기 썸네일" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+            <span class="absolute top-3 left-3 z-20 px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-950/70 text-white backdrop-blur-sm border border-white/10">아케이드</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <h4 class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">알까기</h4>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed line-clamp-3">바둑판과 장기판에서 내 알을 튕겨 상대 알을 모두 밀어내는 전통 알까기 게임입니다. 쉬움부터 어려움까지 3단계 AI와 겨루거나 한 화면에서 친구와 2인 대전을 즐기고, 학익진·밀집진 같은 진형도 골라 보세요.</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-navy-800">
+              <a href="./alkkagi/" target="_blank" rel="noopener noreferrer" class="block w-full text-center px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/20 transition-colors">플레이하기</a>
+            </div>
+          </div>
+        </article>
       </div>
 
       <div id="emptyState" class="hidden py-16 text-center rounded-2xl border border-dashed border-slate-300 dark:border-navy-700 bg-white/50 dark:bg-navy-900/40">
@@ -430,6 +445,14 @@
     "thumbnail": "./assets/thumbs/last-war-bridge.webp",
     "category": "아케이드",
     "description": "다리 위를 몰려오는 적 웨이브를 상대로 병력을 증식하고 7종의 전술 지원 스킬을 조합해 막아내는 전략 서바이벌 슈터입니다. 기지 업그레이드와 스테이지·무한 모드를 오가며 최후의 보스를 격파해 보세요."
+  },
+  {
+    "id": "alkkagi",
+    "title": "알까기",
+    "url": "./alkkagi/",
+    "thumbnail": "./assets/thumbs/alkkagi.webp",
+    "category": "아케이드",
+    "description": "바둑판과 장기판에서 내 알을 튕겨 상대 알을 모두 밀어내는 전통 알까기 게임입니다. 쉬움부터 어려움까지 3단계 AI와 겨루거나 한 화면에서 친구와 2인 대전을 즐기고, 학익진·밀집진 같은 진형도 골라 보세요."
   }
 ];
 
