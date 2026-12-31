@@ -1,0 +1,19 @@
+/* 개인정보처리방침·문의 페이지 */
+:root{--bg:#f7f5ff;--card:#fff;--ink:#1d1637;--sub:#5c5478;--line:#e2dcf5;--link:#5b3fe0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d0922;--card:#17102f;--ink:#f1edff;--sub:#b9b0d8;--line:#322858;--link:#b3a1ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 Inter,Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--link)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:800px;margin:auto;padding:16px 20px}
+header a{display:flex;align-items:center;gap:10px;color:inherit;font-weight:800;text-decoration:none}
+header .back{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-size:14px}
+main{max-width:800px;margin:8px auto 0;padding:36px 40px 44px;background:var(--card);border:1px solid var(--line);border-radius:24px}
+h1{font-size:32px;line-height:1.25;margin:0 0 12px;letter-spacing:-.03em}
+h2{font-size:19px;margin:34px 0 6px}h3{font-size:16px;margin:18px 0 0}
+p{margin:6px 0 10px}ul{margin:6px 0 10px;padding-left:22px}li{margin:5px 0}
+.lead,.note,.date{color:var(--sub)}.note{font-size:14.5px}.date{margin-top:24px}
+.go{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;margin:14px 0 8px;border-radius:14px;background:linear-gradient(#ffe04d,#ffb02e);color:#3a1a00;font-weight:800;text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}th,td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--line)}
+footer{max-width:800px;margin:auto;padding:26px 20px 40px;text-align:center;color:var(--sub);font-size:13.5px}
+footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}footer a{color:inherit;padding:6px 0}
+@media (max-width:640px){main{margin:0 12px;padding:26px 18px 32px;border-radius:20px}h1{font-size:27px}}
