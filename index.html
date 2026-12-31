@@ -58,6 +58,8 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .ad-slot { display: none; } .ads .ad-slot { display: block; margin: 70px auto 0; min-height: 120px; text-align: center; }
+    .ad-slot small { display: block; font-size: 11px; color: #94a3b8; } .ad-test { display: grid; place-items: center; min-height: 120px; border: 2px dashed #ffb02e; border-radius: 12px; background: #ffb02e22; font-weight: 800; }
     .guide-link { display: block; text-align: center; margin-top: 8px; padding: 8px; font-size: 13px; font-weight: 700; color: #6d5cff; }
     .dark .guide-link { color: #b3a1ff; }
     .guide-link:hover { text-decoration: underline; }
@@ -79,6 +81,7 @@
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4136260116003700"
      crossorigin="anonymous"></script>
+  <script defer src="./assets/ads.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
   <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-navy-950/85 border-b border-slate-200 dark:border-navy-800">
@@ -362,6 +365,8 @@
         <p class="text-xs text-slate-400 mt-1">검색어를 지우거나 다른 카테고리를 선택해 보세요.</p>
       </div>
     </section>
+
+    <div class="ad-slot" data-ad="home"></div>
 
     <!-- 사이트 소개 및 정책 안내 섹션 (크롤러 및 방문자용) -->
     <section class="pt-6 border-t border-slate-200 dark:border-navy-800 grid grid-cols-1 md:grid-cols-2 gap-6">

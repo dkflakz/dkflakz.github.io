@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>월세 받는 날 하기 | PLAY GAME LAB</title>
+  <meta name="description" content="할머니의 작은 빌라에서 달 기지까지" />
+  <link rel="canonical" href="https://playgamelab.co.kr/guide/Building_Tycoon.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="stylesheet" href="../assets/page.css" />
+  <script defer src="../assets/ads.js"></script>
+</head>
+<body class="play">
+  <div class="stage" style="--bg-img:url(thumbs/landlord.webp)">
+    <div class="bar"><a href="../"><img src="../assets/logo.svg" alt="" width="32" height="32" />PLAY GAME LAB</a><strong>월세 받는 날</strong><button type="button" id="full">전체 화면</button></div>
+    <div class="side l" data-ad="side"></div>
+    <iframe id="game" src="../Building_Tycoon/" title="월세 받는 날" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe>
+    <div class="side r" data-ad="side"></div>
+  </div>
+  <main>
+    <h1>월세 받는 날</h1><p class="lead">할머니의 작은 빌라에서 달 기지까지</p>
+    <h2>어떤 게임인가요</h2><p>할머니께 물려받은 빌라 한 채로 시작해 월세를 모아 건물을 늘려 가는 경영 게임입니다. 다섯 동네에 건물이 서른 가지 있고, 직원 여덟 명의 이야기와 세입자 고민 상담, 경매, 상대 회사와의 대결이 이어집니다.</p>
+    <h2>조작 방법</h2><table><tbody><tr><th>월세 받기</th><td>건물 위의 동전 말풍선을 누릅니다.</td></tr><tr><th>돈 더 벌기</th><td>"전단지"를 눌러 손님을 부릅니다.</td></tr><tr><th>건물 사기·리모델링</th><td>건물을 누르거나 "건물" 탭을 엽니다.</td></tr></tbody></table>
+    <h2>알아 둘 규칙</h2><h3>건물이 커지는 길</h3><ul><li>같은 건물이 10채, 25채, 50채, 100채가 될 때마다 월세가 두 배로 뜁니다.</li><li>리모델링은 10단계까지 있고, 단계가 오르면 지도에 별이 붙습니다.</li><li>수리와 고민 상담을 하면 세입자 만족도와 평판이 오릅니다.</li></ul><h3>다음 동네로 가려면</h3><ul><li>그 동네 건물 여섯 가지를 모두 갖고 평판을 채우면 상대 회사와 20초 월세 대결을 합니다. 이기면 다음 동네가 열립니다.</li></ul><h3>은행과 시세</h3><ul><li>시세는 100이 보통입니다. 100보다 낮으면 싸게 사고, 높으면 비싸게 팔 수 있습니다.</li><li>돈을 빌리면 한 달(30초)마다 이자가 나갑니다.</li></ul>
+    
+    <h2>공략</h2><ol class="tips"><li><strong>두 배가 되는 숫자에 맞추기</strong><p>9채에서 멈추지 말고 10채, 24채에서 멈추지 말고 25채까지 사세요. 한 채 차이로 월세가 두 배가 됩니다.</p></li><li><strong>첫 직원은 수금 담당</strong><p>한서윤은 월세를 알아서 걷고, 오민재는 고장을 알아서 고칩니다. 두 사람을 함께 두면 손이 훨씬 덜 갑니다.</p></li><li><strong>대결 전에 숫자 비교</strong><p>대결 창에 상대와 내가 1초에 버는 돈이 나옵니다. 내가 적으면 리모델링이나 건물을 더 늘린 뒤 도전하세요.</p></li><li><strong>대결 기술 순서</strong><p>단골 총출동은 상대를 3초 멈추고, 홍보전은 내 수입을 4초 동안 두 배로 만듭니다. 시작하자마자 쓰고 다시 찰 때마다 쓰세요.</p></li><li><strong>보석은 능력에</strong><p>목표와 출석으로 모은 보석은 "월세+"처럼 계속 효과가 남는 능력에 먼저 쓰는 편이 좋습니다.</p></li></ol>
+    <h2>기록 저장</h2><p>게임 기록은 지금 쓰는 브라우저에 저장됩니다. 꺼 둔 동안의 월세도 다시 들어왔을 때 한꺼번에 받습니다. 다만 쌓이는 시간에는 한도가 있고, 능력으로 늘릴 수 있습니다.</p>
+    <p class="note">설치와 회원가입 없이 PC와 휴대폰 브라우저에서 바로 할 수 있습니다. 이상한 점이 있으면 <a href="../contact.html">문의</a>로 알려 주세요.</p>
+    
+  </main>
+  <footer><nav><a href="../guide/">게임 가이드</a><a href="../privacy.html">개인정보처리방침</a><a href="../contact.html">문의</a></nav><p>© 2026 PLAY GAME LAB</p></footer>
+  <script>
+    (function () {
+      var f = document.getElementById('game');
+      function ready() {
+        try {
+          var d = f.contentDocument;
+          if (!d || !d.body || d.URL === 'about:blank') return;
+          var s = d.createElement('style'); s.textContent = '#palBack{display:none!important}'; d.head.appendChild(s);
+          f.contentWindow.focus();
+        } catch (e) {}
+      }
+      f.addEventListener('load', ready); ready();
+      document.getElementById('full').addEventListener('click', function () { if (f.requestFullscreen) f.requestFullscreen().then(function () { f.contentWindow.focus(); }); else location.href = f.src; });
+    })();
+  </script>
+</body>
+</html>

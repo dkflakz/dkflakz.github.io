@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>인생 강화하기 하기 | PLAY GAME LAB</title>
+  <meta name="description" content="흙수저 백수에서 다중우주 창조주까지" />
+  <link rel="canonical" href="https://playgamelab.co.kr/guide/life_enhancement.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="stylesheet" href="../assets/page.css" />
+  <script defer src="../assets/ads.js"></script>
+</head>
+<body class="play">
+  <div class="stage" style="--bg-img:url(thumbs/life-upgrade.webp)">
+    <div class="bar"><a href="../"><img src="../assets/logo.svg" alt="" width="32" height="32" />PLAY GAME LAB</a><strong>인생 강화하기</strong><button type="button" id="full">전체 화면</button></div>
+    <div class="side l" data-ad="side"></div>
+    <iframe id="game" src="../life_enhancement/" title="인생 강화하기" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe>
+    <div class="side r" data-ad="side"></div>
+  </div>
+  <main>
+    <h1>인생 강화하기</h1><p class="lead">흙수저 백수에서 다중우주 창조주까지</p>
+    <h2>어떤 게임인가요</h2><p>검 대신 내 인생을 강화하는 게임입니다. +0 흙수저 백수에서 시작해 대기업 공채, 스타트업 대표, 재벌 총수를 지나 +20 다중우주 창조주에 도전합니다. 위로 갈수록 수입이 크게 뛰지만 떨어질 위험도 커집니다.</p>
+    <h2>조작 방법</h2><table><tbody><tr><th>강화하기</th><td>돈을 내고 다음 단계에 도전합니다.</td></tr><tr><th>알바</th><td>단추를 누를 때마다 바로 돈을 법니다.</td></tr><tr><th>타이밍 알바</th><td>움직이는 막대를 초록 칸에 멈추면 2배, 가운데 황금 칸에 멈추면 3.5배를 받습니다.</td></tr></tbody></table>
+    <h2>알아 둘 규칙</h2><h3>단계가 오를수록</h3><ul><li>+0은 성공률이 100%지만 +10은 40%, +19는 17%입니다.</li><li>+3부터는 실패하면 단계가 내려갈 수 있고, +10부터는 +0으로 떨어지는 "나락"이 생깁니다.</li></ul><h3>강화 방식 세 가지</h3><ul><li>일반: 기본 비용과 확률</li><li>안전 보강: 비용이 2.2배지만 단계가 내려가지 않습니다.</li><li>올인 도박: 비용이 1.5배고 성공하면 두 단계가 오릅니다.</li></ul><h3>시장 변화</h3><ul><li>코인 불장에는 수입이 60% 늘고, 정부 지원금이 나오면 강화 비용이 20% 싸집니다.</li><li>금리 인상 때는 강화 비용이 15% 오르고 이자가 두 배가 됩니다.</li></ul>
+    
+    <h2>공략</h2><ol class="tips"><li><strong>초반 돈은 타이밍 알바</strong><p>가운데 황금 칸만 노리다 놓치기보다 넓은 초록 칸을 꾸준히 맞히는 쪽이 안정적입니다.</p></li><li><strong>+10 전에 보호권 사기</strong><p>멘탈 보호권은 +0으로 떨어지는 일을 한 번 막아 줍니다. +10에 닿으면 없이 두드리지 마세요.</p></li><li><strong>비서와 부동산 먼저</strong><p>비서는 매초 돈을 벌고 성공 확률도 올려 줍니다. 부동산은 10초마다 임대료가 들어옵니다. 강화만 하면 금방 돈이 마릅니다.</p></li><li><strong>정부 지원금에 몰아서 강화</strong><p>비용이 싸지고 수입도 느는 때라 모아 둔 돈을 쓰기 가장 좋습니다.</p></li><li><strong>막히면 환생</strong><p>+12부터 환생할 수 있습니다. 단계와 돈은 처음으로 돌아가지만, 받은 점수로 수입 배율과 기본 성공률을 영원히 올립니다.</p></li></ol>
+    <h2>기록 저장</h2><p>게임 기록은 지금 쓰는 브라우저에 저장됩니다. 세 칸에 나눠 저장할 수 있습니다.</p>
+    <p class="note">설치와 회원가입 없이 PC와 휴대폰 브라우저에서 바로 할 수 있습니다. 이상한 점이 있으면 <a href="../contact.html">문의</a>로 알려 주세요.</p>
+    
+  </main>
+  <footer><nav><a href="../guide/">게임 가이드</a><a href="../privacy.html">개인정보처리방침</a><a href="../contact.html">문의</a></nav><p>© 2026 PLAY GAME LAB</p></footer>
+  <script>
+    (function () {
+      var f = document.getElementById('game');
+      function ready() {
+        try {
+          var d = f.contentDocument;
+          if (!d || !d.body || d.URL === 'about:blank') return;
+          var s = d.createElement('style'); s.textContent = '#palBack{display:none!important}'; d.head.appendChild(s);
+          f.contentWindow.focus();
+        } catch (e) {}
+      }
+      f.addEventListener('load', ready); ready();
+      document.getElementById('full').addEventListener('click', function () { if (f.requestFullscreen) f.requestFullscreen().then(function () { f.contentWindow.focus(); }); else location.href = f.src; });
+    })();
+  </script>
+</body>
+</html>

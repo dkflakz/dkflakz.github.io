@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>소녀 달리기 하기 | PLAY GAME LAB</title>
+  <meta name="description" content="점프와 슬라이드로 달리는 20개의 길" />
+  <link rel="canonical" href="https://playgamelab.co.kr/guide/girl_runner.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="stylesheet" href="../assets/page.css" />
+  <script defer src="../assets/ads.js"></script>
+</head>
+<body class="play">
+  <div class="stage" style="--bg-img:url(thumbs/girl-runner.webp)">
+    <div class="bar"><a href="../"><img src="../assets/logo.svg" alt="" width="32" height="32" />PLAY GAME LAB</a><strong>소녀 달리기</strong><button type="button" id="full">전체 화면</button></div>
+    <div class="side l" data-ad="side"></div>
+    <iframe id="game" src="../girl_runner/" title="소녀 달리기" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe>
+    <div class="side r" data-ad="side"></div>
+  </div>
+  <main>
+    <h1>소녀 달리기</h1><p class="lead">점프와 슬라이드로 달리는 20개의 길</p>
+    <h2>어떤 게임인가요</h2><p>벚꽃 등굣길에서 시작해 해변, 눈꽃마을, 사탕 놀이공원을 지나 무지개 궁전까지 스무 곳을 달리는 게임입니다. 젤리와 코인을 모으고, 장애물마다 점프와 슬라이드를 골라 넘어갑니다.</p>
+    <h2>조작 방법</h2><table><tbody><tr><th>점프</th><td>스페이스, ↑, W 또는 점프 단추. 공중에서 한 번 더 누르면 더 높이 뜁니다.</td></tr><tr><th>슬라이드</th><td>↓, S 또는 슬라이드 단추를 누르고 있습니다.</td></tr><tr><th>빨리 내려오기</th><td>공중에서 슬라이드를 누릅니다.</td></tr><tr><th>잠시 멈춤</th><td>P 또는 Esc</td></tr></tbody></table>
+    <h2>알아 둘 규칙</h2><h3>별 세 개 받기</h3><ul><li>부딪힌 횟수가 1번 이하면 별 3개, 4번 이하면 2개, 완주만 하면 1개입니다.</li><li>완주하면 다음 길이 열립니다. 체력은 달리는 동안 조금씩 줄어듭니다.</li></ul><h3>캐릭터 네 명</h3><ul><li>하나: 체력이 가장 많고 천천히 줄어 처음 하기에 좋습니다.</li><li>유나: 점수를 15% 더 받습니다.</li><li>서연: 아이템이 25% 오래갑니다.</li><li>민지: 더 높이 뜁니다.</li></ul><h3>아이템</h3><ul><li>자석, 방패, 점수 두 배, 젤리 비</li><li>거대화와 보드: 장애물을 부수거나 뚫고 갑니다.</li><li>날개: 점프를 계속 누르면 날아갑니다.</li><li>강아지: 앞의 장애물을 하나씩 치워 줍니다.</li></ul>
+    
+    <h2>공략</h2><ol class="tips"><li><strong>난이도는 쉬움부터</strong><p>쉬움은 느리고 덜 아프지만 점수가 0.8배입니다. 길을 외운 뒤 1.4배인 어려움으로 바꿔 최고 점수를 노리세요.</p></li><li><strong>높은 장애물은 두 번 점프</strong><p>첫 점프가 꼭대기에 닿을 때쯤 한 번 더 누르면 가장 멀리 갑니다. 너무 빨리 누르면 넓은 구멍을 못 넘습니다.</p></li><li><strong>착지를 앞당기기</strong><p>다음 장애물이 바로 나오면 공중에서 슬라이드를 눌러 빨리 내려오세요.</p></li><li><strong>방패는 끝까지 아끼기</strong><p>방패는 한 번 부딪힐 때까지 남습니다. 별 세 개를 노릴 때 가장 든든합니다.</p></li><li><strong>상점은 체력부터</strong><p>튼튼 체력과 달콤 음료를 먼저 올리면 긴 후반 길에서 덜 쓰러집니다.</p></li></ol>
+    <h2>기록 저장</h2><p>게임 기록은 지금 쓰는 브라우저에 저장됩니다.</p>
+    <p class="note">설치와 회원가입 없이 PC와 휴대폰 브라우저에서 바로 할 수 있습니다. 이상한 점이 있으면 <a href="../contact.html">문의</a>로 알려 주세요.</p>
+    
+  </main>
+  <footer><nav><a href="../guide/">게임 가이드</a><a href="../privacy.html">개인정보처리방침</a><a href="../contact.html">문의</a></nav><p>© 2026 PLAY GAME LAB</p></footer>
+  <script>
+    (function () {
+      var f = document.getElementById('game');
+      function ready() {
+        try {
+          var d = f.contentDocument;
+          if (!d || !d.body || d.URL === 'about:blank') return;
+          var s = d.createElement('style'); s.textContent = '#palBack{display:none!important}'; d.head.appendChild(s);
+          f.contentWindow.focus();
+        } catch (e) {}
+      }
+      f.addEventListener('load', ready); ready();
+      document.getElementById('full').addEventListener('click', function () { if (f.requestFullscreen) f.requestFullscreen().then(function () { f.contentWindow.focus(); }); else location.href = f.src; });
+    })();
+  </script>
+</body>
+</html>

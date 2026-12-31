@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>과일자르기 하기 | PLAY GAME LAB</title>
+  <meta name="description" content="튀어 오르는 과일을 한 번에 베는 손맛 게임" />
+  <link rel="canonical" href="https://playgamelab.co.kr/guide/cut.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="stylesheet" href="../assets/page.css" />
+  <script defer src="../assets/ads.js"></script>
+</head>
+<body class="play">
+  <div class="stage" style="--bg-img:url(thumbs/cut.webp)">
+    <div class="bar"><a href="../"><img src="../assets/logo.svg" alt="" width="32" height="32" />PLAY GAME LAB</a><strong>과일자르기</strong><button type="button" id="full">전체 화면</button></div>
+    <div class="side l" data-ad="side"></div>
+    <iframe id="game" src="../cut/" title="과일자르기" allow="autoplay; fullscreen; gamepad; clipboard-write" allowfullscreen></iframe>
+    <div class="side r" data-ad="side"></div>
+  </div>
+  <main>
+    <h1>과일자르기</h1><p class="lead">튀어 오르는 과일을 한 번에 베는 손맛 게임</p>
+    <h2>어떤 게임인가요</h2><p>화면 아래에서 튀어 오르는 과일을 손가락으로 그어 자릅니다. 여러 개를 한 번에 자를수록 점수가 크게 오르고, 폭탄은 피해야 합니다. 과일 말고도 김밥, 젤리, 두부, 초콜릿, 택배박스를 써는 모드가 있습니다.</p>
+    <h2>조작 방법</h2><table><tbody><tr><th>자르기</th><td>마우스를 누른 채 긋거나 손가락으로 화면을 긋습니다.</td></tr><tr><th>메뉴</th><td>오른쪽 위 "메뉴"로 처음 화면에 돌아갑니다.</td></tr></tbody></table>
+    <h2>알아 둘 규칙</h2><h3>모드 세 가지</h3><ul><li>클래식: 하트 3개로 시작합니다. 과일을 놓치면 하트가 줄고, 폭탄을 베면 바로 끝납니다.</li><li>타임어택: 60초 동안 점수를 겨룹니다. 폭탄을 베면 10점이 깎입니다.</li><li>스트레스 해소: 끝이 없습니다. 써는 물건을 고를 수 있고, 무중력을 켜면 물건이 둥둥 떠다닙니다.</li></ul><h3>특별한 과일</h3><ul><li>황금수박: 여러 번 벨 수 있고, 벨 때마다 추가 점수를 줍니다.</li><li>얼음과일: 4초 동안 모든 것이 느려집니다.</li><li>프렌지바나나: 5초 동안 양옆에서 과일이 쏟아집니다.</li><li>큰 과일: "×3 분열" 표시가 있으면 베었을 때 작은 과일 세 개로 쪼개집니다.</li></ul>
+    
+    <h2>공략</h2><ol class="tips"><li><strong>세 개부터 콤보</strong><p>아주 짧은 시간 안에 세 개 이상을 이어서 베면 벤 개수만큼 점수를 더 받습니다. 하나씩 자르지 말고 과일이 모일 때까지 잠깐 기다렸다가 한 줄로 그으세요.</p></li><li><strong>피버를 아껴 쓰지 마세요</strong><p>과일을 벨 때마다 피버 게이지가 차고, 가득 차면 6초 동안 점수가 두 배입니다. 특별한 과일은 게이지를 세 배 많이 채우니 먼저 베세요.</p></li><li><strong>짧고 빠르게 긋기</strong><p>화면을 길게 휘두르면 폭탄까지 베기 쉽습니다. 폭탄이 보이면 짧게 끊어 그으세요.</p></li><li><strong>얼음 다음에 욕심내기</strong><p>얼음과일로 느려진 4초는 폭탄 사이의 과일을 골라 베기 가장 좋은 때입니다.</p></li><li><strong>칼과 도마 모으기</strong><p>최고 점수나 스트레스 해소에서 썬 개수가 쌓이면 불꽃 칼날, 레이저 검, 대리석 도마 등이 열립니다. 점수가 잘 안 나와도 많이 썰면 얻을 수 있습니다.</p></li></ol>
+    <h2>기록 저장</h2><p>게임 기록은 지금 쓰는 브라우저에 저장됩니다.</p>
+    <p class="note">설치와 회원가입 없이 PC와 휴대폰 브라우저에서 바로 할 수 있습니다. 이상한 점이 있으면 <a href="../contact.html">문의</a>로 알려 주세요.</p>
+    
+  </main>
+  <footer><nav><a href="../guide/">게임 가이드</a><a href="../privacy.html">개인정보처리방침</a><a href="../contact.html">문의</a></nav><p>© 2026 PLAY GAME LAB</p></footer>
+  <script>
+    (function () {
+      var f = document.getElementById('game');
+      function ready() {
+        try {
+          var d = f.contentDocument;
+          if (!d || !d.body || d.URL === 'about:blank') return;
+          var s = d.createElement('style'); s.textContent = '#palBack{display:none!important}'; d.head.appendChild(s);
+          f.contentWindow.focus();
+        } catch (e) {}
+      }
+      f.addEventListener('load', ready); ready();
+      document.getElementById('full').addEventListener('click', function () { if (f.requestFullscreen) f.requestFullscreen().then(function () { f.contentWindow.focus(); }); else location.href = f.src; });
+    })();
+  </script>
+</body>
+</html>
