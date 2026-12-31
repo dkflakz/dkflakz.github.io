@@ -3,15 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PLAY ARCADE LAB | 설치 없는 무료 웹게임 모음</title>
+  <title>PLAY GAME LAB | 설치 없는 무료 웹게임 모음</title>
   <meta name="description" content="설치 없이 바로 즐기는 무료 웹게임 모음. 과일 자르기, 대장간 키우기, 건물주 키우기, 당구, 레이싱 등 직접 만든 여러 게임을 PC와 모바일에서 즐기세요." />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="PLAY ARCADE LAB" />
-  <meta property="og:title" content="PLAY ARCADE LAB | 설치 없는 무료 웹게임 모음" />
+  <meta property="og:site_name" content="PLAY GAME LAB" />
+  <meta property="og:title" content="PLAY GAME LAB | 설치 없는 무료 웹게임 모음" />
   <meta property="og:description" content="설치 없이 바로 즐기는 무료 웹게임 모음. 과일 자르기, 대장간 키우기, 건물주 키우기, 당구, 레이싱 등 직접 만든 여러 게임을 PC와 모바일에서 즐기세요." />
   <meta property="og:url" content="https://playgamelab.co.kr/" />
-  <meta property="og:image" content="https://playgamelab.co.kr/assets/thumbs/sword_forge_gmae.webp" />
-  <link rel="icon" href="data:," />
+  <meta property="og:image" content="https://playgamelab.co.kr/assets/share.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://playgamelab.co.kr/" />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon-180.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -53,20 +58,30 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .hero { position: relative; overflow: hidden; border-radius: 28px; background: #1b0f4d; color: #fff; box-shadow: 0 18px 40px #0b063060; }
+    .hero::before { content: ""; position: absolute; inset: 0 0 0 26%; background: url(./assets/hero.webp) 50% 40% / cover; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #1b0f4d 30%, #2a1170d9 48%, #2a117000 78%); }
+    .hero-in { position: relative; z-index: 1; max-width: 520px; padding: 52px 44px; }
+    .hero-tag { font-size: 14px; font-weight: 700; color: #ffe04d; }
+    .hero h2 { font-size: clamp(46px, 6.4vw, 78px); font-weight: 900; line-height: .98; letter-spacing: -.045em; margin: 10px 0 16px; text-shadow: 0 4px 20px #0007; }
+    .hero p { font-size: 16px; line-height: 1.6; color: #ddd6ff; word-break: keep-all; max-width: 400px; }
+    .hero-go { margin-top: 24px; min-height: 48px; padding: 0 24px; border-radius: 14px; background: linear-gradient(#ffe04d, #ffb02e); color: #3a1a00; font-weight: 800; font-size: 16px; transition: filter .15s; }
+    .hero-go:hover { filter: brightness(1.07); }
+    @media (max-width: 700px) {
+      .hero { border-radius: 22px; }
+      .hero::before { inset: 0 0 auto 0; height: 230px; background-position: 40% 40%; }
+      .hero::after { background: linear-gradient(#1b0f4d1a, #1b0f4dcc 150px, #1b0f4d 230px); }
+      .hero-in { padding: 186px 22px 26px; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-navy-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
   <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-navy-950/85 border-b border-slate-200 dark:border-navy-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="./" class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 shrink-0">
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="6" width="20" height="12" rx="4" />
-            <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01" />
-          </svg>
-        </div>
+        <img src="./assets/logo.svg" alt="" width="40" height="40" class="w-10 h-10 shrink-0" />
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">PLAY ARCADE LAB</h1>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">PLAY GAME LAB</h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Web Game Portal</p>
         </div>
       </a>
@@ -93,21 +108,13 @@
   </header>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-purple-600 to-slate-900 text-white p-6 sm:p-10 shadow-xl">
-      <div class="relative z-10 max-w-2xl space-y-3">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur-sm border border-white/20">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          설치 없이 바로 즐기는 웹게임
-        </span>
-        <h2 class="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
-          PLAY ARCADE LAB
-        </h2>
-        <p class="text-sm sm:text-base text-indigo-100 leading-relaxed">
-          복잡한 다운로드나 설치 과정 없이 브라우저에서 클릭 한 번으로 바로 즐길 수 있는 오리지널 인디 웹게임 아케이드입니다. 액션, 아케이드, 경영 시뮬레이션 등 다양한 장르의 웹게임을 PC와 모바일에서 무료로 만나보세요.
-        </p>
+    <section class="hero">
+      <div class="hero-in">
+        <span class="hero-tag">설치 없이 바로 즐기는 무료 웹게임</span>
+        <h2>PLAY<br />GAME LAB</h2>
+        <p>직접 만든 웹게임을 모아 둔 곳이에요. 다운로드도 회원가입도 없이, PC와 휴대폰에서 바로 시작하세요.</p>
+        <button type="button" class="hero-go" onclick="document.getElementById('library').scrollIntoView({behavior:'smooth'})">게임 고르러 가기</button>
       </div>
-      <div class="absolute -right-12 -bottom-16 w-64 h-64 rounded-full bg-pink-500/25 blur-3xl pointer-events-none"></div>
-      <div class="absolute right-20 -top-12 w-48 h-48 rounded-full bg-cyan-400/20 blur-3xl pointer-events-none"></div>
     </section>
 
     <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -126,7 +133,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="library" style="scroll-margin-top:80px">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">전체 게임 라이브러리</h3>
         <span id="gameCountLabel" class="text-xs font-semibold text-slate-500 dark:text-slate-400">총 13개</span>
@@ -340,9 +347,9 @@
     <!-- 사이트 소개 및 정책 안내 섹션 (크롤러 및 방문자용) -->
     <section class="pt-6 border-t border-slate-200 dark:border-navy-800 grid grid-cols-1 md:grid-cols-2 gap-6">
       <div id="about" class="scroll-mt-20 rounded-2xl p-6 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700/80 space-y-2.5">
-        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">PLAY ARCADE LAB 소개 (About)</h3>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">PLAY GAME LAB 소개 (About)</h3>
         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          PLAY ARCADE LAB은 별도의 앱 설치나 회원가입 없이 웹 브라우저만으로 가볍게 즐길 수 있는 오리지널 인디 웹게임 포털입니다. 액션, 아케이드, 경영·육성 시뮬레이션 등 직접 제작한 다양한 HTML5 기반 게임을 지속적으로 업데이트하고 있으며, PC와 모바일 환경 모두에서 쾌적하게 플레이할 수 있도록 최적화하고 있습니다.
+          PLAY GAME LAB은 별도의 앱 설치나 회원가입 없이 웹 브라우저만으로 가볍게 즐길 수 있는 오리지널 인디 웹게임 포털입니다. 액션, 아케이드, 경영·육성 시뮬레이션 등 직접 제작한 다양한 HTML5 기반 게임을 지속적으로 업데이트하고 있으며, PC와 모바일 환경 모두에서 쾌적하게 플레이할 수 있도록 최적화하고 있습니다.
         </p>
       </div>
 
@@ -352,7 +359,7 @@
           게임 오류 제보, 신규 게임 제안, 저작권 및 제휴 관련 문의는 아래 채널을 통해 접수해 주시면 확인 후 신속히 답변드리겠습니다.
         </p>
         <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1 pt-1">
-          <li>• <strong>운영자:</strong> PLAY ARCADE LAB (ReDragon Team)</li>
+          <li>• <strong>운영자:</strong> PLAY GAME LAB (ReDragon Team)</li>
           <li>• <strong>GitHub 이슈/문의:</strong> <a href="https://github.com/dkflakz/gameSite/issues" target="_blank" rel="noopener noreferrer" class="text-indigo-500 hover:underline">github.com/dkflakz/gameSite/issues</a></li>
         </ul>
       </div>
@@ -360,7 +367,7 @@
       <div id="privacy" class="scroll-mt-20 rounded-2xl p-6 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-700/80 space-y-2.5">
         <h3 class="text-base font-extrabold text-slate-900 dark:text-white">개인정보처리방침 (Privacy Policy)</h3>
         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          PLAY ARCADE LAB은 별도의 회원가입을 요구하지 않으며 이용자의 이름, 연락처 등 개인정보를 서버에 수집·저장하지 않습니다. 테마 설정 및 일부 게임 진행 데이터는 이용자의 브라우저 로컬 저장소(localStorage)에만 저장됩니다.
+          PLAY GAME LAB은 별도의 회원가입을 요구하지 않으며 이용자의 이름, 연락처 등 개인정보를 서버에 수집·저장하지 않습니다. 테마 설정 및 일부 게임 진행 데이터는 이용자의 브라우저 로컬 저장소(localStorage)에만 저장됩니다.
         </p>
         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           <strong>쿠키 및 광고 고지:</strong> 본 사이트는 Google AdSense 등 제3자 광고 서비스를 이용할 수 있으며, 이 과정에서 Google 및 파트너사는 쿠키를 사용하여 이용자의 이전 방문 기록을 기반으로 맞춤형 광고를 제공할 수 있습니다. 이용자는 <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" class="text-indigo-500 hover:underline">Google 광고 설정</a>에서 맞춤 광고를 비활성화할 수 있습니다.
@@ -383,7 +390,7 @@
       <a href="#terms" class="hover:text-indigo-500 transition-colors">이용약관</a>
       <a href="#contact" class="hover:text-indigo-500 transition-colors">문의 (Contact)</a>
     </nav>
-    <p>© <span id="year">2026</span> PLAY ARCADE LAB · All rights reserved.</p>
+    <p>© <span id="year">2026</span> PLAY GAME LAB · All rights reserved.</p>
   </footer>
 
   <script>
